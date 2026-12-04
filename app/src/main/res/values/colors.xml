@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fluent_navy">#173B43</color>
+    <color name="fluent_teal">#278C7B</color>
+    <color name="fluent_background">#F5F7F6</color>
+    <color name="fluent_card">#FFFFFF</color>
+    <color name="fluent_mint">#70D6B7</color>
+    <color name="fluent_text_primary">#173B43</color>
+    <color name="fluent_text_secondary">#52666B</color>
+    <color name="fluent_outline">#DCE4E2</color>
+    <color name="white">#FFFFFF</color>
+</resources>

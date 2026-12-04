@@ -1,5 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.FluentPath" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Base.Theme.FluentPath" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/fluent_navy</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/fluent_mint</item>
+        <item name="colorOnPrimaryContainer">@color/fluent_navy</item>
+        <item name="colorSecondary">@color/fluent_teal</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="android:colorBackground">@color/fluent_background</item>
+        <item name="colorSurface">@color/fluent_card</item>
+        <item name="colorOnSurface">@color/fluent_text_primary</item>
+        <item name="colorOutlineVariant">@color/fluent_outline</item>
+        <item name="android:statusBarColor">@color/fluent_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <style name="Theme.FluentPath" parent="Base.Theme.FluentPath" />
 </resources>

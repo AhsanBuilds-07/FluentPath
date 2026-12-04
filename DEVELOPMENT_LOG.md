@@ -1,32 +1,57 @@
 # FluentPath — Development Log
 
-A chronological record of what was built, key Android/Kotlin concepts learned, issues resolved, and Git commits per phase.
+A chronological record of project milestones, technical decisions, files changed, issues resolved, and learning notes.
 
 ---
 
-## Phase 0: Project Setup and Documentation
+## Phase 0: Project Reset, Java/XML Setup, Documentation & Build Verification
 
 **Date:** 2026-12-04  
-**Status:** Completed  
-**Planned Commit:** `chore: initialize FluentPath project and documentation`
+**Status:** Completed (Pending Git commit & Phase 1 approval)  
+**Suggested Commit:** `chore: reset FluentPath to Java and XML foundation`
 
 ### What Was Implemented
-1. **Inspected Existing Project:** Found an empty workspace containing only `.git/` (branch `main`, remote `origin` pointing to `FluentPath.git`) and `.idea/` IDE metadata.
-2. **Initialized Project Structure:** Generated a modern Kotlin + Jetpack Compose + Material 3 project using the official `empty-activity` template with:
-   - Application ID & Package Name: `com.ahsan.fluentpath`
-   - Minimum SDK: `24` (Android 7.0)
-   - Compile & Target SDK: `37` (matching the locally installed `android-37.0` SDK platform)
-   - Gradle `9.1.0`, Android Gradle Plugin `9.0.1`, Kotlin `2.3.20`, Compose BOM `2026.03.01`, Navigation 3 `1.0.1`
-3. **Updated `.gitignore`:** Added rules for `.kotlin/`, `out/`, `*.apk`, `*.aab`, `*.ap_`, `*.jks`, `*.keystore`, and `secrets.properties` to prevent committing build outputs or credentials.
-4. **Created Documentation:** Added `README.md`, `PROJECT_ROADMAP.md`, and `DEVELOPMENT_LOG.md`.
-5. **Verified Build & Unit Tests:** Ran `./gradlew assembleDebug testDebugUnitTest` — build and unit tests succeeded.
+1. **Inspected Existing Project:** Identified the previous Kotlin + Jetpack Compose setup (`app/src/main/kotlin/`, Kotlin tests, Compose BOM, Navigation 3, and `.kts` build scripts) while confirming `.git/` history (`89b31f1`) and remote `origin` were intact.
+2. **Safe Reset to Java + XML:** Removed all `.kt` source/test files, `.kotlin/` cache, and `.kts` build scripts without touching `.git/`.
+3. **Rebuilt Gradle & Project Structure:**
+   - Created Groovy-based `settings.gradle`, `build.gradle`, `app/build.gradle`, and updated `gradle/libs.versions.toml` with pure Android Views dependencies (`appcompat`, `material`, `activity`, `constraintlayout`, `junit`, `ext-junit`, `espresso-core`).
+   - Created `app/proguard-rules.pro`.
+   - Created `MainActivity.java`, `activity_main.xml`, `colors.xml`, `ExampleUnitTest.java`, and `ExampleInstrumentedTest.java`.
+   - Updated `themes.xml`, `strings.xml`, and `AndroidManifest.xml` for Material Design 3 (`Theme.Material3.Light.NoActionBar`) and FluentPath's Navy/Teal/Mint palette.
+4. **Documentation:** Rewrote `README.md`, `PROJECT_ROADMAP.md`, and `DEVELOPMENT_LOG.md` to match the Java + XML architecture.
+5. **Verified Build:** Ran `./gradlew clean assembleDebug testDebugUnitTest` — **BUILD SUCCESSFUL**.
 
-### Key Concepts Covered
-- Role of `settings.gradle.kts`, root `build.gradle.kts`, `app/build.gradle.kts`, and `gradle/libs.versions.toml` (Version Catalog).
-- Purpose of `AndroidManifest.xml`, `MainActivity.kt`, and `res/` resources.
-- How Jetpack Compose renders UI declaratively via `setContent { ... }` without XML layout files.
-- Difference between `minSdk`, `compileSdk`, and `targetSdk`.
+### Files Removed
+- `app/src/main/kotlin/**` (`MainActivity.kt`, `Navigation.kt`, `NavigationKeys.kt`, `DataRepository.kt`, `MainScreen.kt`, `MainScreenViewModel.kt`, `Color.kt`, `Theme.kt`, `Type.kt`)
+- `app/src/test/kotlin/**` (`MainScreenViewModelTest.kt`)
+- `app/src/androidTest/kotlin/**` (`MainScreenTest.kt`)
+- `build.gradle.kts`, `settings.gradle.kts`, `app/build.gradle.kts`
+- `.kotlin/` cache directory
 
-### Notes & Observations
-- Gradle printed a benign compatibility warning because AGP `9.0.1` was tested up to SDK `36.1` while the local SDK has `android-37.0` installed. Build and unit tests pass cleanly.
-- The generated template includes a small text mismatch in `app/src/androidTest/.../MainScreenTest.kt` (`"Hello $it!"` vs `"Hello $name !"` in `MainScreen.kt`); this placeholder screen will be replaced in Phase 1.
+### Files Created or Updated
+- `build.gradle`, `settings.gradle`, `app/build.gradle`, `gradle/libs.versions.toml`, `app/proguard-rules.pro`
+- `app/src/main/java/com/ahsan/fluentpath/MainActivity.java`
+- `app/src/main/res/layout/activity_main.xml`
+- `app/src/main/res/values/colors.xml`, `themes.xml`, `strings.xml`
+- `app/src/main/AndroidManifest.xml`
+- `app/src/test/java/com/ahsan/fluentpath/ExampleUnitTest.java`
+- `app/src/androidTest/java/com/ahsan/fluentpath/ExampleInstrumentedTest.java`
+- `README.md`, `PROJECT_ROADMAP.md`, `DEVELOPMENT_LOG.md`
+
+### Important Technical Decisions
+- Chose **Groovy Gradle scripts (`build.gradle`, `settings.gradle`)** and removed all Kotlin plugins/dependencies so the codebase is 100% Java + XML with zero Kotlin/Compose artifacts.
+- Set up **Material Design 3** (`Theme.Material3.Light.NoActionBar`) with FluentPath's palette directly in `colors.xml` and `themes.xml`.
+- Replaced `paddingHorizontal` / `layout_marginHorizontal` (API 26+) in `activity_main.xml` with `paddingStart`/`paddingEnd`/`paddingTop`/`paddingBottom` and `layout_marginStart`/`layout_marginEnd` so the layout respects `minSdk = 24`.
+
+### Errors / Warnings Encountered
+- Initial XML layout used API 26 attributes (`paddingHorizontal`, `layout_marginHorizontal`), which we updated to `Start`/`End`/`Top`/`Bottom` attributes for full API 24 compatibility.
+- AGP `9.0.1` prints a non-blocking compatibility warning for `compileSdk 37` (tested up to `36.1`), which does not affect compilation or testing.
+
+### What I Learned
+- How a Java-based Android app connects `MainActivity.java` to `activity_main.xml` via `setContentView(R.layout.activity_main)`.
+- Why `AppCompatActivity`, Material Components (`com.google.android.material:material`), and `ConstraintLayout` are needed in an Empty Views Activity project.
+- How `colors.xml` and `themes.xml` define reusable Material 3 design tokens across the app.
+
+### Next Steps
+- Review and commit Phase 0 changes to GitHub.
+- Begin **Phase 1: Professional UI Design and Navigation** upon approval.

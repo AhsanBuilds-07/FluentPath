@@ -1,3 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">FluentPath</string>
+    <string name="app_tagline">Learn words. Build confidence. Speak naturally.</string>
+    <string name="phase_zero_badge">PHASE 0 READY</string>
+    <string name="phase_zero_title">Java &amp; XML Foundation</string>
+    <string name="phase_zero_subtitle">Your Android Views + Material 3 workspace is configured and ready for Phase 1 UI development.</string>
 </resources>

@@ -1,6 +1,6 @@
 # FluentPath — Project Roadmap
 
-This roadmap tracks every development phase of **FluentPath**. Phases are completed strictly one at a time, tested, and documented before moving forward.
+This document tracks every phase of **FluentPath** (Java + XML + Material Design 3). Each phase is completed, verified, and approved before moving to the next phase.
 
 ---
 
@@ -11,110 +11,103 @@ This roadmap tracks every development phase of **FluentPath**. Phases are comple
 
 ---
 
-## Phase 0: Project Setup and Documentation
-**Status:** Completed (Pending Git commit & Phase 1 approval)
+## Phase 0: Project Reset, Java/XML Setup, Documentation & Build Verification
+**Status:** Completed (Pending review & Git commit)
 
-- [x] Inspect project directory and environment
-- [x] Initialize Android Jetpack Compose project (`com.ahsan.fluentpath`, `minSdk = 24`)
-- [x] Verify Kotlin (`2.3.20`), Compose BOM (`2026.03.01`), Material 3, and AGP (`9.0.1`) configuration
-- [x] Establish clean starter package structure (`data/`, `ui/main/`, `ui/theme/`)
-- [x] Configure `.gitignore` (protecting build outputs, local configs, and keystores/secrets)
-- [x] Create `README.md`, `PROJECT_ROADMAP.md`, and `DEVELOPMENT_LOG.md`
-- [x] Verify project compiles and unit tests pass (`./gradlew assembleDebug testDebugUnitTest`)
-
----
-
-## Phase 1: Premium UI and Navigation
-**Status:** Not Started
-
-- [ ] Implement FluentPath color palette (Navy `#173B43`, Teal `#278C7B`, Light `#F5F7F6`, Card `#FFFFFF`, Mint `#70D6B7`) and typography
-- [ ] Build reusable UI components (word cards, action chips, section headers, bottom bar)
-- [ ] Implement bottom navigation across core tabs (Home, Daily, Dictionary, My Words, Practice)
-- [ ] Build Home screen UI (daily progress summary, quick actions)
-- [ ] Build Daily Vocabulary screen UI (with clearly labeled sample data)
-- [ ] Build Smart Dictionary screen UI (with sample placeholder state)
-- [ ] Build My Words (Vocabulary History) screen UI
-- [ ] Build Practice screen UI
+- [x] Inspect existing Kotlin/Compose project and Git repository state
+- [x] Safely remove old Kotlin source files, Jetpack Compose dependencies, and `.kts` build scripts while preserving `.git/`
+- [x] Rebuild project using **Java** and **XML** (`Empty Views Activity` structure, package `com.ahsan.fluentpath`, `minSdk = 24`)
+- [x] Configure Material Design 3 theme and FluentPath color palette (`#173B43`, `#278C7B`, `#F5F7F6`, `#FFFFFF`, `#70D6B7`)
+- [x] Create/update `README.md`, `PROJECT_ROADMAP.md`, and `DEVELOPMENT_LOG.md`
+- [x] Verify clean build and unit tests (`./gradlew clean assembleDebug testDebugUnitTest`)
 
 ---
 
-## Phase 2: Daily Vocabulary Logic
+## Phase 1: Professional UI Design and Navigation
 **Status:** Not Started
 
-- [ ] Define vocabulary data models (`Word`, daily set state)
-- [ ] Provide curated intermediate-level everyday vocabulary dataset
-- [ ] Implement daily selection of exactly 10 words without repeating previously selected words
-- [ ] Implement word detail view (meaning, pronunciation, example, synonyms, antonyms, phrases)
-- [ ] Add audio pronunciation (Android `TextToSpeech`)
-- [ ] Implement Mark as Learned, Bookmark, and daily progress tracking
+- [ ] Design bottom navigation bar and Fragment-based screen switching (Home, Daily, Dictionary, My Words, Practice)
+- [ ] Build reusable XML layout styles/components (cards, chips, badges, section headers)
+- [ ] Design Home screen XML layout
+- [ ] Design Daily Vocabulary screen XML layout (with clearly labeled sample data)
+- [ ] Design Smart Dictionary screen XML layout
+- [ ] Design My Words (Vocabulary History) screen XML layout
+- [ ] Design Practice screen XML layout
 
 ---
 
-## Phase 3: Room Database
+## Phase 2: Daily Vocabulary Functionality
 **Status:** Not Started
 
-- [ ] Add Room dependencies to `libs.versions.toml` and `app/build.gradle.kts`
-- [ ] Create Room `@Entity` tables for words, daily sets, and user states
-- [ ] Create DAO interfaces for querying by date, search, bookmarks, and learned status
-- [ ] Create Room `Database` class and repository integration
-- [ ] Persist learned, bookmarked, and difficult-word states across app restarts
-- [ ] Ensure daily words are automatically saved when generated/scheduled
+- [ ] Create Java `Word` model class and vocabulary repository
+- [ ] Display 10 intermediate everyday words daily without repeating previously selected sets
+- [ ] Build word detail view/bottom sheet (meaning, pronunciation, example, synonyms, antonyms, phrases)
+- [ ] Add audio pronunciation using Android `TextToSpeech`
+- [ ] Implement Mark as Learned, Bookmark, and `SharedPreferences` / progress tracking
 
 ---
 
-## Phase 4: Dictionary Integration
+## Phase 3: Room Database and Vocabulary History
 **Status:** Not Started
 
-- [ ] Add Retrofit dependencies
-- [ ] Connect a real English dictionary API
-- [ ] Display definitions, phonetics/pronunciation, examples, synonyms, and antonyms
-- [ ] Implement on-demand **Translate** button (hidden until clicked) for the 12 Indian languages
-- [ ] Handle loading, empty results, and network error states gracefully
+- [ ] Add Room dependencies (`room-runtime`, `room-compiler`)
+- [ ] Create Room `@Entity`, `@Dao`, and `@Database` classes in Java
+- [ ] Persist daily word sets automatically with dates
+- [ ] Implement search, date/calendar filtering, favourites, and difficult-words list
+- [ ] Verify data persistence across app restarts
 
 ---
 
-## Phase 5: Revision and Quiz System
+## Phase 4: Smart Dictionary and Multilingual Translation
 **Status:** Not Started
 
-- [ ] Implement interactive quizzes (MCQ, guess meaning, fill in the blanks, match words, sentence building)
-- [ ] Build flashcards and spaced repetition scheduling
-- [ ] Track correct/incorrect answers, quiz scores, and learning statistics
-- [ ] Implement daily streak tracking
+- [ ] Add Retrofit dependencies (`retrofit`, `converter-gson`)
+- [ ] Integrate real English dictionary API
+- [ ] Display definitions, pronunciation, examples, synonyms, and antonyms
+- [ ] Add on-demand **Translate** button (hidden until clicked) for the 12 Indian languages
+- [ ] Handle loading, empty results, and network error states cleanly
 
 ---
 
-## Phase 6: Notifications
+## Phase 5: Quizzes, Revision and Progress Tracking
 **Status:** Not Started
 
-- [ ] Add WorkManager and DataStore dependencies
-- [ ] Schedule daily vocabulary generation & learning reminders using WorkManager
-- [ ] Allow user-configurable reminder time in Settings
-- [ ] Handle Android 13+ (`POST_NOTIFICATIONS`) runtime permission properly
+- [ ] Build interactive quizzes (MCQ, guess meaning, fill in the blanks, match words, sentence building)
+- [ ] Add flashcards and revision mode
+- [ ] Track scores, accuracy, and daily streaks
+
+---
+
+## Phase 6: Daily Reminders and Notifications
+**Status:** Not Started
+
+- [ ] Add WorkManager dependency
+- [ ] Schedule daily word generation & reminder notifications
+- [ ] Allow users to choose reminder time
+- [ ] Handle Android 13+ notification runtime permission
 
 ---
 
 ## Phase 7: AI English Tutor
 **Status:** Not Started
 
-- [ ] Design AI chat UI (everyday conversation, topic-based practice, interview prep)
-- [ ] Build/connect secure backend proxy for AI API calls (zero secret keys in APK)
-- [ ] Implement grammar correction and sentence improvement feedback
+- [ ] Build chat screen UI using `RecyclerView`
+- [ ] Connect to a secure backend for AI API requests (never store API keys inside the APK)
+- [ ] Support everyday conversation, topic practice, interview prep, and grammar correction
 
 ---
 
-## Phase 8: Speaking and Pronunciation
+## Phase 8: Speaking and Pronunciation Practice
 **Status:** Not Started
 
 - [ ] Integrate Android `SpeechRecognizer` and microphone permission handling
-- [ ] Build spoken English practice exercises
-- [ ] Add pronunciation and spoken sentence feedback
+- [ ] Build speaking practice exercises and spoken sentence feedback
 
 ---
 
-## Phase 9: Final Testing and APK
+## Phase 9: Testing, Optimization and APK Generation
 **Status:** Not Started
 
-- [ ] End-to-end testing of all modules and database persistence
-- [ ] Performance, UI polish, and accessibility audit
-- [ ] Configure release signing and generate release APK
-- [ ] Verify APK installation and upgrade flow on physical Android device
+- [ ] Test all core workflows and database persistence
+- [ ] Check UI responsiveness, performance, and accessibility
+- [ ] Generate signed release APK and verify direct phone installation
