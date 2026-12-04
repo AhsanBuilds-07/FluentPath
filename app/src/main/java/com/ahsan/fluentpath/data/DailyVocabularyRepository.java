@@ -2,8 +2,14 @@ package com.ahsan.fluentpath.data;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
 
+import com.ahsan.fluentpath.data.local.DailyWordEntry;
+import com.ahsan.fluentpath.data.local.FluentPathDatabase;
+import com.ahsan.fluentpath.data.local.WordDao;
+import com.ahsan.fluentpath.data.local.WordEntity;
 import com.ahsan.fluentpath.model.Word;
 
 import java.text.SimpleDateFormat;
@@ -11,16 +17,21 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
 
 /**
- * Manages today's 10 daily words and user progress (learned, bookmarked, difficult, streak)
- * using SharedPreferences in Phase 2. Room Database persistence will replace this in Phase 3.
+ * Coordinates vocabulary persistence using Room Database (words & daily date history)
+ * while keeping lightweight streak preferences in SharedPreferences.
  */
 public class DailyVocabularyRepository {
+
+    public static final int FILTER_ALL = 0;
+    public static final int FILTER_BOOKMARKED = 1;
+    public static final int FILTER_DIFFICULT = 2;
+    public static final int FILTER_LEARNED = 3;
 
     private static final String PREFS_NAME = "fluentpath_vocab_prefs";
     private static final String KEY_LAST_GENERATED_DATE = "last_generated_date";
@@ -31,81 +42,186 @@ public class DailyVocabularyRepository {
     private static final String KEY_DIFFICULT_IDS = "difficult_word_ids";
     private static final String KEY_STREAK_DAYS = "streak_days";
     private static final String KEY_LAST_ACTIVE_DATE = "last_active_date";
+    private static final String KEY_MIGRATED_TO_ROOM = "migrated_to_room_v1";
+
+    public interface Callback<T> {
+        void onResult(T result);
+    }
+
+    public static class HomeDashboardData {
+        private final String todayDate;
+        private final List<Word> todayWords;
+        private final int learnedCount;
+        private final int bookmarkedCount;
+        private final int streakDays;
+
+        public HomeDashboardData(
+                String todayDate,
+                List<Word> todayWords,
+                int learnedCount,
+                int bookmarkedCount,
+                int streakDays
+        ) {
+            this.todayDate = todayDate;
+            this.todayWords = todayWords;
+            this.learnedCount = learnedCount;
+            this.bookmarkedCount = bookmarkedCount;
+            this.streakDays = streakDays;
+        }
+
+        public String getTodayDate() {
+            return todayDate;
+        }
+
+        public List<Word> getTodayWords() {
+            return todayWords;
+        }
+
+        public int getLearnedCount() {
+            return learnedCount;
+        }
+
+        public int getBookmarkedCount() {
+            return bookmarkedCount;
+        }
+
+        public int getStreakDays() {
+            return streakDays;
+        }
+    }
+
+    public static class DateSummary {
+        private final String date;
+        private final int wordCount;
+
+        public DateSummary(String date, int wordCount) {
+            this.date = date;
+            this.wordCount = wordCount;
+        }
+
+        public String getDate() {
+            return date;
+        }
+
+        public int getWordCount() {
+            return wordCount;
+        }
+    }
+
+    public static class HistoryData {
+        private final List<Word> words;
+        private final List<DateSummary> availableDates;
+
+        public HistoryData(List<Word> words, List<DateSummary> availableDates) {
+            this.words = words;
+            this.availableDates = availableDates;
+        }
+
+        public List<Word> getWords() {
+            return words;
+        }
+
+        public List<DateSummary> getAvailableDates() {
+            return availableDates;
+        }
+    }
 
     private final SharedPreferences prefs;
+    private final FluentPathDatabase database;
+    private final WordDao wordDao;
+    private final ExecutorService executor;
+    private final Handler mainHandler;
 
     public DailyVocabularyRepository(Context context) {
+        this(
+                context.getApplicationContext(),
+                FluentPathDatabase.getInstance(context),
+                FluentPathDatabase.getDatabaseExecutor()
+        );
+    }
+
+    DailyVocabularyRepository(
+            Context context,
+            FluentPathDatabase database,
+            ExecutorService executor
+    ) {
         this.prefs = context.getApplicationContext()
                 .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        this.database = database;
+        this.wordDao = database.wordDao();
+        this.executor = executor;
+        this.mainHandler = new Handler(Looper.getMainLooper());
     }
 
-    /**
-     * Returns today's 10 vocabulary words. If the date has changed (or this is the first launch),
-     * automatically selects 10 new words without repeating previously used ones.
-     */
-    public List<Word> getTodayWords() {
-        String todayDate = getTodayDateString();
-        String savedDate = prefs.getString(KEY_LAST_GENERATED_DATE, "");
-        String savedIdsCsv = prefs.getString(KEY_TODAY_WORD_IDS, "");
-
-        List<String> todayIds;
-        if (todayDate.equals(savedDate) && !TextUtils.isEmpty(savedIdsCsv)) {
-            todayIds = new ArrayList<>(Arrays.asList(savedIdsCsv.split(",")));
-        } else {
-            todayIds = generateAndSaveDailySet(todayDate);
-        }
-
-        return hydrateWords(todayIds);
+    public void loadHomeDashboard(Callback<HomeDashboardData> callback) {
+        executor.execute(() -> {
+            HomeDashboardData data = loadHomeDashboardSync();
+            postResult(callback, data);
+        });
     }
 
-    /**
-     * Returns all words unlocked across daily sets so far (including today's),
-     * plus any word the user has bookmarked or marked difficult/learned.
-     */
-    public List<Word> getHistoryWords() {
-        // Ensure today's 10 words exist before reading used IDs
-        getTodayWords();
-
-        Set<String> visibleIds = new LinkedHashSet<>(getStringSetCopy(KEY_USED_WORD_IDS));
-        visibleIds.addAll(getStringSetCopy(KEY_BOOKMARKED_IDS));
-        visibleIds.addAll(getStringSetCopy(KEY_DIFFICULT_IDS));
-        visibleIds.addAll(getStringSetCopy(KEY_LEARNED_IDS));
-
-        return hydrateWords(new ArrayList<>(visibleIds));
+    public void loadHistory(
+            String dateFilter,
+            int filterMode,
+            String query,
+            Callback<HistoryData> callback
+    ) {
+        executor.execute(() -> {
+            HistoryData data = loadHistorySync(dateFilter, filterMode, query);
+            postResult(callback, data);
+        });
     }
 
-    public void setWordLearned(String wordId, boolean learned) {
-        updateFlagSet(KEY_LEARNED_IDS, wordId, learned);
-        if (learned) {
-            updateDailyStreak();
-        }
+    public void loadWordById(String wordId, Callback<Word> callback) {
+        executor.execute(() -> {
+            ensureInitializedSync();
+            WordEntity entity = wordId == null ? null : wordDao.getWordById(wordId);
+            postResult(callback, entity == null ? null : entity.toWord());
+        });
     }
 
-    public void setWordBookmarked(String wordId, boolean bookmarked) {
-        updateFlagSet(KEY_BOOKMARKED_IDS, wordId, bookmarked);
+    public void loadAllDictionaryWords(Callback<List<Word>> callback) {
+        executor.execute(() -> {
+            ensureInitializedSync();
+            List<Word> words = toWordModels(wordDao.getAllWords());
+            postResult(callback, words);
+        });
     }
 
-    public void setWordDifficult(String wordId, boolean difficult) {
-        updateFlagSet(KEY_DIFFICULT_IDS, wordId, difficult);
+    public void findDictionaryWord(String query, Callback<Word> callback) {
+        executor.execute(() -> {
+            ensureInitializedSync();
+            String normalized = query == null ? "" : query.trim();
+            WordEntity entity = normalized.isEmpty() ? null : wordDao.getWordByExactName(normalized);
+            postResult(callback, entity == null ? null : entity.toWord());
+        });
     }
 
-    public int getTodayLearnedCount() {
-        List<Word> todayWords = getTodayWords();
-        int count = 0;
-        for (Word word : todayWords) {
-            if (word.isLearned()) {
-                count++;
+    public void setWordLearned(String wordId, boolean learned, Callback<Void> callback) {
+        executor.execute(() -> {
+            ensureInitializedSync();
+            wordDao.updateLearned(wordId, learned);
+            if (learned) {
+                updateDailyStreak();
             }
-        }
-        return count;
+            postResult(callback, null);
+        });
     }
 
-    public int getBookmarkedCount() {
-        return getStringSetCopy(KEY_BOOKMARKED_IDS).size();
+    public void setWordBookmarked(String wordId, boolean bookmarked, Callback<Void> callback) {
+        executor.execute(() -> {
+            ensureInitializedSync();
+            wordDao.updateBookmarked(wordId, bookmarked);
+            postResult(callback, null);
+        });
     }
 
-    public int getStreakDays() {
-        return prefs.getInt(KEY_STREAK_DAYS, 0);
+    public void setWordDifficult(String wordId, boolean difficult, Callback<Void> callback) {
+        executor.execute(() -> {
+            ensureInitializedSync();
+            wordDao.updateDifficult(wordId, difficult);
+            postResult(callback, null);
+        });
     }
 
     public String getTodayDateString() {
@@ -113,52 +229,159 @@ public class DailyVocabularyRepository {
         return formatter.format(new Date());
     }
 
-    private List<String> generateAndSaveDailySet(String todayDate) {
-        List<Word> allWords = VocabularyBank.getAllWords();
-        Set<String> previouslyUsed = getStringSetCopy(KEY_USED_WORD_IDS);
+    HomeDashboardData loadHomeDashboardSync() {
+        ensureInitializedSync();
+        String todayDate = getTodayDateString();
+        List<Word> todayWords = toWordModels(wordDao.getWordsForDate(todayDate));
+        int learnedCount = wordDao.getLearnedCountForDate(todayDate);
+        int bookmarkedCount = wordDao.getBookmarkedCount();
+        int streakDays = prefs.getInt(KEY_STREAK_DAYS, 0);
 
-        DailyWordSelector.SelectionResult result = DailyWordSelector.selectNextDailySet(
-                allWords,
-                previouslyUsed,
-                DailyWordSelector.DAILY_WORD_COUNT
+        return new HomeDashboardData(
+                todayDate,
+                todayWords,
+                learnedCount,
+                bookmarkedCount,
+                streakDays
         );
-
-        String csv = TextUtils.join(",", result.getSelectedIds());
-        prefs.edit()
-                .putString(KEY_LAST_GENERATED_DATE, todayDate)
-                .putString(KEY_TODAY_WORD_IDS, csv)
-                .putStringSet(KEY_USED_WORD_IDS, result.getUpdatedUsedIds())
-                .apply();
-
-        return result.getSelectedIds();
     }
 
-    private List<Word> hydrateWords(List<String> ids) {
+    HistoryData loadHistorySync(String dateFilter, int filterMode, String query) {
+        ensureInitializedSync();
+
+        String normalizedDate = (dateFilter == null || dateFilter.trim().isEmpty())
+                ? null
+                : dateFilter.trim();
+        String normalizedQuery = query == null ? "" : query.trim();
+
+        boolean onlyBookmarked = filterMode == FILTER_BOOKMARKED;
+        boolean onlyDifficult = filterMode == FILTER_DIFFICULT;
+        boolean onlyLearned = filterMode == FILTER_LEARNED;
+
+        List<Word> filtered = toWordModels(
+                wordDao.queryHistoryWords(
+                        normalizedDate,
+                        onlyBookmarked,
+                        onlyDifficult,
+                        onlyLearned,
+                        normalizedQuery
+                )
+        );
+
+        List<String> dates = wordDao.getAllAssignedDates();
+        List<DateSummary> dateSummaries = new ArrayList<>();
+        for (String date : dates) {
+            int count = wordDao.getDailyEntryCountForDate(date);
+            dateSummaries.add(new DateSummary(date, count));
+        }
+
+        return new HistoryData(filtered, dateSummaries);
+    }
+
+    void ensureInitializedSync() {
+        database.runInTransaction(() -> {
+            seedVocabularyBankIfNeeded();
+            migrateLegacyPrefsIfNeeded();
+
+            String todayDate = getTodayDateString();
+            if (wordDao.getDailyEntryCountForDate(todayDate) == 0) {
+                generateDailySetForDate(todayDate);
+            }
+        });
+    }
+
+    private void seedVocabularyBankIfNeeded() {
+        List<Word> bankWords = VocabularyBank.getAllWords();
+        List<WordEntity> entities = new ArrayList<>();
+        for (Word word : bankWords) {
+            entities.add(WordEntity.fromWord(word, false));
+        }
+        wordDao.insertWords(entities);
+    }
+
+    private void migrateLegacyPrefsIfNeeded() {
+        if (prefs.getBoolean(KEY_MIGRATED_TO_ROOM, false)) {
+            return;
+        }
+
         Set<String> learnedIds = getStringSetCopy(KEY_LEARNED_IDS);
         Set<String> bookmarkedIds = getStringSetCopy(KEY_BOOKMARKED_IDS);
         Set<String> difficultIds = getStringSetCopy(KEY_DIFFICULT_IDS);
+        Set<String> usedIds = getStringSetCopy(KEY_USED_WORD_IDS);
 
-        List<Word> words = new ArrayList<>();
-        for (String id : ids) {
-            Word word = VocabularyBank.findById(id);
-            if (word != null) {
-                word.setLearned(learnedIds.contains(id));
-                word.setBookmarked(bookmarkedIds.contains(id));
-                word.setDifficult(difficultIds.contains(id));
-                words.add(word);
-            }
+        for (String id : learnedIds) {
+            wordDao.updateLearned(id, true);
         }
-        return words;
+        for (String id : bookmarkedIds) {
+            wordDao.updateBookmarked(id, true);
+        }
+        for (String id : difficultIds) {
+            wordDao.updateDifficult(id, true);
+        }
+        if (!usedIds.isEmpty()) {
+            wordDao.markWordsUsedInCycle(new ArrayList<>(usedIds));
+        }
+
+        String legacyDate = prefs.getString(KEY_LAST_GENERATED_DATE, "");
+        String legacyIdsCsv = prefs.getString(KEY_TODAY_WORD_IDS, "");
+        if (!TextUtils.isEmpty(legacyDate)
+                && !TextUtils.isEmpty(legacyIdsCsv)
+                && wordDao.getDailyEntryCountForDate(legacyDate) == 0) {
+            List<String> legacyIds = Arrays.asList(legacyIdsCsv.split(","));
+            saveDailyEntries(legacyDate, legacyIds);
+        }
+
+        prefs.edit().putBoolean(KEY_MIGRATED_TO_ROOM, true).apply();
     }
 
-    private void updateFlagSet(String key, String wordId, boolean add) {
-        Set<String> updated = getStringSetCopy(key);
-        if (add) {
-            updated.add(wordId);
-        } else {
-            updated.remove(wordId);
+    private void generateDailySetForDate(String date) {
+        List<WordEntity> allEntities = wordDao.getAllWords();
+        List<Word> allWords = new ArrayList<>();
+        Set<String> previouslyUsedIds = new HashSet<>();
+
+        for (WordEntity entity : allEntities) {
+            allWords.add(entity.toWord());
+            if (entity.isUsedInCycle()) {
+                previouslyUsedIds.add(entity.getId());
+            }
         }
-        prefs.edit().putStringSet(key, updated).apply();
+
+        DailyWordSelector.SelectionResult result = DailyWordSelector.selectNextDailySet(
+                allWords,
+                previouslyUsedIds,
+                DailyWordSelector.DAILY_WORD_COUNT
+        );
+
+        wordDao.clearUsedInCycle();
+        if (!result.getUpdatedUsedIds().isEmpty()) {
+            wordDao.markWordsUsedInCycle(new ArrayList<>(result.getUpdatedUsedIds()));
+        }
+
+        saveDailyEntries(date, result.getSelectedIds());
+    }
+
+    private void saveDailyEntries(String date, List<String> wordIds) {
+        List<DailyWordEntry> entries = new ArrayList<>();
+        for (int i = 0; i < wordIds.size(); i++) {
+            String id = wordIds.get(i).trim();
+            if (!id.isEmpty()) {
+                entries.add(new DailyWordEntry(date, id, i));
+            }
+        }
+        if (!entries.isEmpty()) {
+            wordDao.insertDailyEntries(entries);
+        }
+    }
+
+    private List<Word> toWordModels(List<WordEntity> entities) {
+        List<Word> models = new ArrayList<>();
+        if (entities == null) {
+            return models;
+        }
+        for (WordEntity entity : entities) {
+            models.add(entity.toWord());
+        }
+        return models;
     }
 
     private void updateDailyStreak() {
@@ -185,12 +408,15 @@ public class DailyVocabularyRepository {
         return formatter.format(targetDate);
     }
 
-    /**
-     * Always copy the Set returned by SharedPreferences before modifying it,
-     * as Android does not guarantee mutability or persistence if mutated in place.
-     */
     private Set<String> getStringSetCopy(String key) {
         Set<String> stored = prefs.getStringSet(key, null);
         return stored == null ? new HashSet<>() : new HashSet<>(stored);
+    }
+
+    private <T> void postResult(Callback<T> callback, T result) {
+        if (callback == null) {
+            return;
+        }
+        mainHandler.post(() -> callback.onResult(result));
     }
 }

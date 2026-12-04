@@ -47,13 +47,13 @@ This document tracks every phase of **FluentPath** (Java + XML + Material Design
 ---
 
 ## Phase 3: Room Database and Vocabulary History
-**Status:** Not Started
+**Status:** Completed (Pending review & Git commit)
 
-- [ ] Add Room dependencies (`room-runtime`, `room-compiler`)
-- [ ] Create Room `@Entity`, `@Dao`, and `@Database` classes in Java
-- [ ] Persist daily word sets automatically with dates
-- [ ] Implement search, date/calendar filtering, favourites, and difficult-words list
-- [ ] Verify data persistence across app restarts
+- [x] Add Room dependencies (`room-runtime`, `room-compiler`)
+- [x] Create Room `@Entity`, `@Dao`, and `@Database` classes in Java (`WordEntity`, `DailyWordEntry`, `WordDao`, `FluentPathDatabase`)
+- [x] Persist daily word sets automatically with dates
+- [x] Implement search, date/calendar filtering, favourites, and difficult-words list
+- [x] Verify data persistence across app restarts and Room instrumented tests
 
 ---
 

@@ -13,7 +13,6 @@ import androidx.core.content.ContextCompat;
 
 import com.ahsan.fluentpath.R;
 import com.ahsan.fluentpath.data.DailyVocabularyRepository;
-import com.ahsan.fluentpath.data.VocabularyBank;
 import com.ahsan.fluentpath.model.Word;
 import com.ahsan.fluentpath.util.PronunciationHelper;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
@@ -22,7 +21,7 @@ import com.google.android.material.snackbar.Snackbar;
 
 /**
  * Bottom sheet showing full word details (meaning, example, synonyms, antonyms,
- * common phrases, audio pronunciation) and interactive learning toggles.
+ * common phrases, audio pronunciation) and Room-backed learning toggles.
  */
 public class WordDetailBottomSheet extends BottomSheetDialogFragment {
 
@@ -32,6 +31,15 @@ public class WordDetailBottomSheet extends BottomSheetDialogFragment {
     private DailyVocabularyRepository repository;
     private PronunciationHelper pronunciationHelper;
     private Word currentWord;
+
+    private TextView tvWord;
+    private TextView tvPronunciation;
+    private TextView tvPartOfSpeech;
+    private TextView tvMeaning;
+    private TextView tvExample;
+    private TextView tvSynonyms;
+    private TextView tvAntonyms;
+    private TextView tvPhrases;
 
     private MaterialButton btnDetailLearned;
     private MaterialButton btnDetailBookmark;
@@ -62,66 +70,67 @@ public class WordDetailBottomSheet extends BottomSheetDialogFragment {
         repository = new DailyVocabularyRepository(requireContext());
         pronunciationHelper = new PronunciationHelper(requireContext());
 
-        String wordId = getArguments() != null ? getArguments().getString(ARG_WORD_ID) : null;
-        currentWord = loadWordWithCurrentFlags(wordId);
-        if (currentWord == null) {
-            dismiss();
-            return;
-        }
-
-        TextView tvWord = view.findViewById(R.id.tvDetailWord);
-        TextView tvPronunciation = view.findViewById(R.id.tvDetailPronunciation);
-        TextView tvPartOfSpeech = view.findViewById(R.id.tvDetailPartOfSpeech);
-        TextView tvMeaning = view.findViewById(R.id.tvDetailMeaning);
-        TextView tvExample = view.findViewById(R.id.tvDetailExample);
-        TextView tvSynonyms = view.findViewById(R.id.tvDetailSynonyms);
-        TextView tvAntonyms = view.findViewById(R.id.tvDetailAntonyms);
-        TextView tvPhrases = view.findViewById(R.id.tvDetailPhrases);
+        tvWord = view.findViewById(R.id.tvDetailWord);
+        tvPronunciation = view.findViewById(R.id.tvDetailPronunciation);
+        tvPartOfSpeech = view.findViewById(R.id.tvDetailPartOfSpeech);
+        tvMeaning = view.findViewById(R.id.tvDetailMeaning);
+        tvExample = view.findViewById(R.id.tvDetailExample);
+        tvSynonyms = view.findViewById(R.id.tvDetailSynonyms);
+        tvAntonyms = view.findViewById(R.id.tvDetailAntonyms);
+        tvPhrases = view.findViewById(R.id.tvDetailPhrases);
         ImageButton btnAudio = view.findViewById(R.id.btnDetailAudio);
 
         btnDetailLearned = view.findViewById(R.id.btnDetailLearned);
         btnDetailBookmark = view.findViewById(R.id.btnDetailBookmark);
         btnDetailDifficult = view.findViewById(R.id.btnDetailDifficult);
 
-        tvWord.setText(currentWord.getWord());
-        tvPronunciation.setText(currentWord.getPronunciation());
-        tvPartOfSpeech.setText(currentWord.getPartOfSpeech());
-        tvMeaning.setText(currentWord.getMeaning());
-        tvExample.setText(currentWord.getExample());
-        tvSynonyms.setText(currentWord.getSynonyms());
-        tvAntonyms.setText(currentWord.getAntonyms());
-        tvPhrases.setText(currentWord.getCommonPhrases());
-
-        updateActionButtons();
+        String wordId = getArguments() != null ? getArguments().getString(ARG_WORD_ID) : null;
+        repository.loadWordById(wordId, word -> {
+            if (!isAdded() || getView() == null) {
+                return;
+            }
+            if (word == null) {
+                dismiss();
+                return;
+            }
+            currentWord = word;
+            bindWordDetails();
+        });
 
         btnAudio.setOnClickListener(v -> {
-            if (!pronunciationHelper.speak(currentWord.getWord())) {
+            if (currentWord == null || !pronunciationHelper.speak(currentWord.getWord())) {
                 Snackbar.make(view, getString(R.string.tts_unavailable_msg), Snackbar.LENGTH_SHORT).show();
             }
         });
 
         btnDetailLearned.setOnClickListener(v -> {
+            if (currentWord == null) {
+                return;
+            }
             boolean next = !currentWord.isLearned();
             currentWord.setLearned(next);
-            repository.setWordLearned(currentWord.getId(), next);
             updateActionButtons();
-            notifyParentUpdated();
+            repository.setWordLearned(currentWord.getId(), next, unused -> notifyParentUpdated());
         });
 
         btnDetailBookmark.setOnClickListener(v -> {
+            if (currentWord == null) {
+                return;
+            }
             boolean next = !currentWord.isBookmarked();
             currentWord.setBookmarked(next);
-            repository.setWordBookmarked(currentWord.getId(), next);
             updateActionButtons();
-            notifyParentUpdated();
+            repository.setWordBookmarked(currentWord.getId(), next, unused -> notifyParentUpdated());
         });
 
         btnDetailDifficult.setOnClickListener(v -> {
+            if (currentWord == null) {
+                return;
+            }
             boolean next = !currentWord.isDifficult();
             currentWord.setDifficult(next);
-            repository.setWordDifficult(currentWord.getId(), next);
             updateActionButtons();
-            notifyParentUpdated();
+            repository.setWordDifficult(currentWord.getId(), next, unused -> notifyParentUpdated());
         });
     }
 
@@ -133,19 +142,22 @@ public class WordDetailBottomSheet extends BottomSheetDialogFragment {
         }
     }
 
-    private Word loadWordWithCurrentFlags(String wordId) {
-        if (wordId == null) {
-            return null;
-        }
-        for (Word word : repository.getHistoryWords()) {
-            if (wordId.equals(word.getId())) {
-                return word;
-            }
-        }
-        return VocabularyBank.findById(wordId);
+    private void bindWordDetails() {
+        tvWord.setText(currentWord.getWord());
+        tvPronunciation.setText(currentWord.getPronunciation());
+        tvPartOfSpeech.setText(currentWord.getPartOfSpeech());
+        tvMeaning.setText(currentWord.getMeaning());
+        tvExample.setText(currentWord.getExample());
+        tvSynonyms.setText(currentWord.getSynonyms());
+        tvAntonyms.setText(currentWord.getAntonyms());
+        tvPhrases.setText(currentWord.getCommonPhrases());
+        updateActionButtons();
     }
 
     private void updateActionButtons() {
+        if (!isAdded() || currentWord == null) {
+            return;
+        }
         if (currentWord.isLearned()) {
             btnDetailLearned.setText(R.string.action_learned_done);
             btnDetailLearned.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.fluent_teal));
@@ -167,6 +179,8 @@ public class WordDetailBottomSheet extends BottomSheetDialogFragment {
     }
 
     private void notifyParentUpdated() {
-        getParentFragmentManager().setFragmentResult(RESULT_KEY, new Bundle());
+        if (isAdded()) {
+            getParentFragmentManager().setFragmentResult(RESULT_KEY, new Bundle());
+        }
     }
 }

@@ -26,7 +26,7 @@ import com.google.android.material.snackbar.Snackbar;
 import java.util.List;
 
 /**
- * Home screen displaying today's 10 daily vocabulary words, learning progress, and streak summary.
+ * Home screen displaying today's 10 daily vocabulary words from Room, learning progress, and streak summary.
  */
 public class HomeFragment extends Fragment {
 
@@ -90,15 +90,13 @@ public class HomeFragment extends Fragment {
             @Override
             public void onBookmarkClicked(Word word) {
                 boolean next = !word.isBookmarked();
-                repository.setWordBookmarked(word.getId(), next);
-                refreshDailyWords();
+                repository.setWordBookmarked(word.getId(), next, unused -> refreshDailyWords());
             }
 
             @Override
             public void onLearnedClicked(Word word) {
                 boolean next = !word.isLearned();
-                repository.setWordLearned(word.getId(), next);
-                refreshDailyWords();
+                repository.setWordLearned(word.getId(), next, unused -> refreshDailyWords());
             }
         });
         rvDailyPreview.setAdapter(adapter);
@@ -127,19 +125,24 @@ public class HomeFragment extends Fragment {
     }
 
     private void refreshDailyWords() {
-        List<Word> todayWords = repository.getTodayWords();
-        adapter.updateWords(todayWords);
+        repository.loadHomeDashboard(data -> {
+            if (!isAdded() || getView() == null) {
+                return;
+            }
+            List<Word> todayWords = data.getTodayWords();
+            adapter.updateWords(todayWords);
 
-        int totalCount = todayWords.size();
-        int learnedCount = repository.getTodayLearnedCount();
-        int bookmarkedCount = repository.getBookmarkedCount();
-        int streakDays = repository.getStreakDays();
+            int totalCount = todayWords.size();
+            int learnedCount = data.getLearnedCount();
+            int bookmarkedCount = data.getBookmarkedCount();
+            int streakDays = data.getStreakDays();
 
-        tvDailyDateBadge.setText(repository.getTodayDateString());
-        progressDaily.setMax(totalCount > 0 ? totalCount : 10);
-        progressDaily.setProgress(learnedCount);
-        tvHeroProgress.setText(getString(R.string.home_hero_progress_count, learnedCount, totalCount));
-        tvStreakValue.setText(getString(R.string.home_streak_days, streakDays));
-        tvSavedValue.setText(getString(R.string.home_saved_count, bookmarkedCount));
+            tvDailyDateBadge.setText(data.getTodayDate());
+            progressDaily.setMax(totalCount > 0 ? totalCount : 10);
+            progressDaily.setProgress(learnedCount);
+            tvHeroProgress.setText(getString(R.string.home_hero_progress_count, learnedCount, totalCount));
+            tvStreakValue.setText(getString(R.string.home_streak_days, streakDays));
+            tvSavedValue.setText(getString(R.string.home_saved_count, bookmarkedCount));
+        });
     }
 }

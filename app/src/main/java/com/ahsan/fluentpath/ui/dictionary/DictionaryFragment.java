@@ -15,7 +15,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.ahsan.fluentpath.R;
-import com.ahsan.fluentpath.data.VocabularyBank;
+import com.ahsan.fluentpath.data.DailyVocabularyRepository;
 import com.ahsan.fluentpath.model.Word;
 import com.ahsan.fluentpath.util.PronunciationHelper;
 import com.google.android.material.button.MaterialButton;
@@ -23,15 +23,13 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 
-import java.util.List;
-import java.util.Locale;
-
 /**
- * Smart Dictionary screen UI using local vocabulary entries and live TTS pronunciation.
+ * Smart Dictionary screen backed by Room vocabulary storage and live TTS pronunciation.
  * Online dictionary API lookup and Indian-language translations will be integrated in Phase 4.
  */
 public class DictionaryFragment extends Fragment {
 
+    private DailyVocabularyRepository repository;
     private TextInputEditText etSearchWord;
     private TextView tvDictWord;
     private TextView tvDictPronunciation;
@@ -43,7 +41,6 @@ public class DictionaryFragment extends Fragment {
     private MaterialButton btnToggleTranslate;
     private LinearLayout layoutTranslationPanel;
 
-    private List<Word> localWords;
     private Word currentWord;
     private PronunciationHelper pronunciationHelper;
     private boolean isTranslationVisible = false;
@@ -62,7 +59,7 @@ public class DictionaryFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        localWords = VocabularyBank.getAllWords();
+        repository = new DailyVocabularyRepository(requireContext());
         pronunciationHelper = new PronunciationHelper(requireContext());
 
         etSearchWord = view.findViewById(R.id.etSearchWord);
@@ -83,7 +80,14 @@ public class DictionaryFragment extends Fragment {
         Chip chipMeticulous = view.findViewById(R.id.chipSampleMeticulous);
         Chip chipCandid = view.findViewById(R.id.chipSampleCandid);
 
-        bindWord(localWords.get(0));
+        repository.loadAllDictionaryWords(words -> {
+            if (!isAdded() || getView() == null || words == null || words.isEmpty()) {
+                return;
+            }
+            if (currentWord == null) {
+                bindWord(words.get(0));
+            }
+        });
 
         chipResilient.setOnClickListener(v -> previewSampleWord("Resilient", view));
         chipMeticulous.setOnClickListener(v -> previewSampleWord("Meticulous", view));
@@ -134,14 +138,16 @@ public class DictionaryFragment extends Fragment {
     }
 
     private void findAndBindSample(String query, View rootView) {
-        String normalized = query.toLowerCase(Locale.ROOT);
-        for (Word item : localWords) {
-            if (item.getWord().toLowerCase(Locale.ROOT).equals(normalized)) {
-                bindWord(item);
+        repository.findDictionaryWord(query, found -> {
+            if (!isAdded() || getView() == null) {
                 return;
             }
-        }
-        Snackbar.make(rootView, getString(R.string.dict_sample_notice), Snackbar.LENGTH_SHORT).show();
+            if (found != null) {
+                bindWord(found);
+            } else {
+                Snackbar.make(rootView, getString(R.string.dict_sample_notice), Snackbar.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void bindWord(Word word) {

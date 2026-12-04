@@ -66,8 +66,15 @@
     <string name="chip_difficult">Difficult</string>
     <string name="chip_learned">Learned</string>
     <string name="my_words_empty_title">No matching words</string>
-    <string name="my_words_empty_subtitle">Try clearing your search or choosing a different filter chip.</string>
+    <string name="my_words_empty_subtitle">Try clearing your search, date filter, or choosing a different filter chip.</string>
     <string name="my_words_count_live">Showing %d words</string>
+    <string name="my_words_date_all">All Dates</string>
+    <string name="my_words_date_selected">Date: %s</string>
+    <string name="my_words_date_dialog_title">Filter by Date</string>
+    <string name="my_words_date_entry">%1$s (%2$d words)</string>
+    <string name="my_words_open_calendar">Choose from Calendar…</string>
+    <string name="my_words_clear_date">Clear</string>
+    <string name="my_words_calendar_title">Select Vocabulary Date</string>
     <string name="sample_word_resilient">Resilient</string>
     <string name="sample_word_meticulous">Meticulous</string>
     <string name="sample_word_candid">Candid</string>

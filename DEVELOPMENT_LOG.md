@@ -130,3 +130,43 @@ A chronological record of project milestones, technical decisions, files changed
 ### Next Steps
 - Test Phase 2 on phone/emulator and commit to GitHub.
 - Begin **Phase 3: Room Database and Vocabulary History** upon approval.
+
+---
+
+## Phase 3: Room Database and Vocabulary History
+
+**Date:** 2026-12-04  
+**Status:** Completed (Pending Git commit & Phase 4 approval)  
+**Suggested Commit:** `feat: implement Phase 3 Room database and vocabulary history`
+
+### What Was Implemented
+1. **Room Dependencies (`2.8.5`):**
+   - Added `room-runtime` and `room-compiler` (`annotationProcessor`) in `gradle/libs.versions.toml` and `app/build.gradle` (pure Java, no Kotlin plugin).
+2. **Room Database Layer (`com.ahsan.fluentpath.data.local`):**
+   - Created `WordEntity.java` (`words` table storing definitions, flags, and `used_in_cycle`).
+   - Created `DailyWordEntry.java` (`daily_words` table mapping `assigned_date` + `word_id` + `position` to preserve full date-by-date history).
+   - Created `WordDao.java` with SQLite queries for date lookup, word lookup, status toggles, cycle tracking, and combined SQL search + date + filter queries (`queryHistoryWords`).
+   - Created `FluentPathDatabase.java` singleton with a single-thread `ExecutorService` for ordered background database writes and reads.
+3. **Repository Migration & Async Screens:**
+   - Upgraded `DailyVocabularyRepository.java` to store words and daily sets in Room, seed `VocabularyBank` automatically, migrate existing Phase 2 `SharedPreferences` progress into Room once, and deliver results back to UI via `Handler(Looper.getMainLooper())` callbacks.
+   - Updated `HomeFragment`, `MyWordsFragment`, `DictionaryFragment`, and `WordDetailBottomSheet` to load/update asynchronously via Room.
+4. **Date & Calendar History Filtering (`MyWordsFragment`):**
+   - Added `btnDateFilter` and `btnClearDateFilter` (`ic_calendar.xml`) in `fragment_my_words.xml`.
+   - Implemented saved-dates dialog plus Material 3 `MaterialDatePicker` calendar selection (`TimeZone.getTimeZone("UTC")` formatting).
+5. **Verification:**
+   - Added `VocabularyDatabaseTest.java` (`androidTest`) verifying non-repeating daily date persistence, combined SQL search, date filtering, and bookmark/difficult/learned queries.
+   - Verified `./gradlew assembleDebug testDebugUnitTest lintDebug`, `connectedDebugAndroidTest` on `emulator-5554`, and cold restart (`am force-stop` + relaunch) persistence.
+
+### Important Technical Decisions
+- Separated `daily_words` (`DailyWordEntry`) from `words` (`WordEntity`) so past calendar dates are never overwritten even when the 30-word cycle repeats later.
+- Used `Executors.newSingleThreadExecutor()` + `Handler(Looper.getMainLooper())` instead of `allowMainThreadQueries()`, keeping UI scrolling smooth and code easy to follow in pure Java.
+- Formatted `MaterialDatePicker` UTC timestamps using `TimeZone.getTimeZone("UTC")` to avoid off-by-one date shifts in local timezones like IST (`+05:30`).
+
+### What I Learned
+- How Room `@Entity`, `@Dao`, and `@Database` validate SQL queries at compile time in Java via `annotationProcessor`.
+- Why Room queries must run off the main UI thread and how callbacks return results safely to Fragments.
+- Why `MaterialDatePicker` timestamps use UTC midnight and require UTC timezone formatting.
+
+### Next Steps
+- Review and commit Phase 3 changes to GitHub.
+- Begin **Phase 4: Smart Dictionary and Multilingual Translation** upon approval.

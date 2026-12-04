@@ -21,27 +21,37 @@ import com.ahsan.fluentpath.model.Word;
 import com.ahsan.fluentpath.ui.adapter.WordAdapter;
 import com.ahsan.fluentpath.ui.detail.WordDetailBottomSheet;
 import com.ahsan.fluentpath.util.PronunciationHelper;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.datepicker.MaterialDatePicker;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.TimeZone;
 
 /**
- * My Words screen displaying unlocked, bookmarked, difficult, and learned words with live filtering.
+ * My Words screen displaying Room-backed vocabulary history with search,
+ * date/calendar filtering, bookmarks, difficult words, and learned status filtering.
  */
 public class MyWordsFragment extends Fragment {
 
     private DailyVocabularyRepository repository;
     private PronunciationHelper pronunciationHelper;
-    private List<Word> historyWords = new ArrayList<>();
     private WordAdapter adapter;
     private RecyclerView rvMyWords;
     private LinearLayout layoutEmptyWords;
     private TextView tvWordCount;
+    private MaterialButton btnDateFilter;
+    private MaterialButton btnClearDateFilter;
 
+    private List<DailyVocabularyRepository.DateSummary> availableDates = new ArrayList<>();
+    private String selectedDateFilter = null;
     private String currentQuery = "";
     private int selectedChipId = R.id.chipAll;
 
@@ -65,6 +75,8 @@ public class MyWordsFragment extends Fragment {
         rvMyWords = view.findViewById(R.id.rvMyWords);
         layoutEmptyWords = view.findViewById(R.id.layoutEmptyWords);
         tvWordCount = view.findViewById(R.id.tvWordCount);
+        btnDateFilter = view.findViewById(R.id.btnDateFilter);
+        btnClearDateFilter = view.findViewById(R.id.btnClearDateFilter);
         TextInputEditText etFilterWords = view.findViewById(R.id.etFilterWords);
         ChipGroup chipGroupFilter = view.findViewById(R.id.chipGroupFilter);
 
@@ -85,14 +97,12 @@ public class MyWordsFragment extends Fragment {
 
             @Override
             public void onBookmarkClicked(Word word) {
-                repository.setWordBookmarked(word.getId(), !word.isBookmarked());
-                reloadAndFilter();
+                repository.setWordBookmarked(word.getId(), !word.isBookmarked(), unused -> reloadHistory());
             }
 
             @Override
             public void onLearnedClicked(Word word) {
-                repository.setWordLearned(word.getId(), !word.isLearned());
-                reloadAndFilter();
+                repository.setWordLearned(word.getId(), !word.isLearned(), unused -> reloadHistory());
             }
         });
         rvMyWords.setAdapter(adapter);
@@ -100,13 +110,13 @@ public class MyWordsFragment extends Fragment {
         getParentFragmentManager().setFragmentResultListener(
                 WordDetailBottomSheet.RESULT_KEY,
                 getViewLifecycleOwner(),
-                (requestKey, bundle) -> reloadAndFilter()
+                (requestKey, bundle) -> reloadHistory()
         );
 
         chipGroupFilter.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (!checkedIds.isEmpty()) {
                 selectedChipId = checkedIds.get(0);
-                applyFilters();
+                reloadHistory();
             }
         });
 
@@ -118,8 +128,8 @@ public class MyWordsFragment extends Fragment {
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                currentQuery = s == null ? "" : s.toString().trim().toLowerCase(Locale.ROOT);
-                applyFilters();
+                currentQuery = s == null ? "" : s.toString().trim();
+                reloadHistory();
             }
 
             @Override
@@ -128,13 +138,21 @@ public class MyWordsFragment extends Fragment {
             }
         });
 
-        reloadAndFilter();
+        btnDateFilter.setOnClickListener(v -> showDateFilterDialog());
+        btnClearDateFilter.setOnClickListener(v -> {
+            selectedDateFilter = null;
+            updateDateFilterUi();
+            reloadHistory();
+        });
+
+        updateDateFilterUi();
+        reloadHistory();
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        reloadAndFilter();
+        reloadHistory();
     }
 
     @Override
@@ -145,42 +163,84 @@ public class MyWordsFragment extends Fragment {
         }
     }
 
-    private void reloadAndFilter() {
-        historyWords = repository.getHistoryWords();
-        applyFilters();
+    private void reloadHistory() {
+        int filterMode = getFilterMode();
+        repository.loadHistory(selectedDateFilter, filterMode, currentQuery, data -> {
+            if (!isAdded() || getView() == null) {
+                return;
+            }
+            availableDates = data.getAvailableDates();
+            List<Word> words = data.getWords();
+            adapter.updateWords(words);
+            tvWordCount.setText(getString(R.string.my_words_count_live, words.size()));
+
+            boolean isEmpty = words.isEmpty();
+            rvMyWords.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
+            layoutEmptyWords.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+        });
     }
 
-    private void applyFilters() {
-        List<Word> filtered = new ArrayList<>();
-
-        for (Word item : historyWords) {
-            if (!matchesChip(item)) {
-                continue;
-            }
-            if (!currentQuery.isEmpty()
-                    && !item.getWord().toLowerCase(Locale.ROOT).contains(currentQuery)
-                    && !item.getMeaning().toLowerCase(Locale.ROOT).contains(currentQuery)) {
-                continue;
-            }
-            filtered.add(item);
-        }
-
-        adapter.updateWords(filtered);
-        tvWordCount.setText(getString(R.string.my_words_count_live, filtered.size()));
-
-        boolean isEmpty = filtered.isEmpty();
-        rvMyWords.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
-        layoutEmptyWords.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
-    }
-
-    private boolean matchesChip(Word item) {
+    private int getFilterMode() {
         if (selectedChipId == R.id.chipBookmarked) {
-            return item.isBookmarked();
+            return DailyVocabularyRepository.FILTER_BOOKMARKED;
         } else if (selectedChipId == R.id.chipDifficult) {
-            return item.isDifficult();
+            return DailyVocabularyRepository.FILTER_DIFFICULT;
         } else if (selectedChipId == R.id.chipLearned) {
-            return item.isLearned();
+            return DailyVocabularyRepository.FILTER_LEARNED;
         }
-        return true;
+        return DailyVocabularyRepository.FILTER_ALL;
+    }
+
+    private void showDateFilterDialog() {
+        List<String> labels = new ArrayList<>();
+        labels.add(getString(R.string.my_words_date_all));
+        for (DailyVocabularyRepository.DateSummary summary : availableDates) {
+            labels.add(getString(R.string.my_words_date_entry, summary.getDate(), summary.getWordCount()));
+        }
+        labels.add(getString(R.string.my_words_open_calendar));
+
+        String[] items = labels.toArray(new String[0]);
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.my_words_date_dialog_title)
+                .setItems(items, (dialog, which) -> {
+                    if (which == 0) {
+                        selectedDateFilter = null;
+                        updateDateFilterUi();
+                        reloadHistory();
+                    } else if (which == items.length - 1) {
+                        openMaterialCalendarPicker();
+                    } else {
+                        selectedDateFilter = availableDates.get(which - 1).getDate();
+                        updateDateFilterUi();
+                        reloadHistory();
+                    }
+                })
+                .show();
+    }
+
+    private void openMaterialCalendarPicker() {
+        MaterialDatePicker<Long> picker = MaterialDatePicker.Builder.datePicker()
+                .setTitleText(getString(R.string.my_words_calendar_title))
+                .build();
+
+        picker.addOnPositiveButtonClickListener(selectionUtcMillis -> {
+            SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            formatter.setTimeZone(TimeZone.getTimeZone("UTC"));
+            selectedDateFilter = formatter.format(new Date(selectionUtcMillis));
+            updateDateFilterUi();
+            reloadHistory();
+        });
+
+        picker.show(getParentFragmentManager(), "my_words_date_picker");
+    }
+
+    private void updateDateFilterUi() {
+        if (selectedDateFilter == null) {
+            btnDateFilter.setText(R.string.my_words_date_all);
+            btnClearDateFilter.setVisibility(View.GONE);
+        } else {
+            btnDateFilter.setText(getString(R.string.my_words_date_selected, selectedDateFilter));
+            btnClearDateFilter.setVisibility(View.VISIBLE);
+        }
     }
 }
