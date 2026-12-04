@@ -52,8 +52,8 @@ Dependencies are introduced **only when needed** by the active development phase
 | **Language** | Java (Java 17 toolchain) | Configured (Phase 0) |
 | **UI & Layouts** | Android Views + XML Layouts | Configured (Phase 0) |
 | **Design System** | Material Design 3 (`com.google.android.material:material`) | Configured (Phase 0) |
-| **Lists** | `RecyclerView` | Planned (Phase 1/2) |
-| **Navigation** | Android Navigation Component / Fragment Navigation | Planned (Phase 1) |
+| **Lists** | `RecyclerView` (`1.4.0`) | Configured (Phase 1) |
+| **Navigation** | `BottomNavigationView` + Java `FragmentManager` | Configured (Phase 1) |
 | **Local Database** | Room Database | Planned (Phase 3) |
 | **API Integration** | Retrofit | Planned (Phase 4) |
 | **Background Tasks** | WorkManager | Planned (Phase 6) |
@@ -87,26 +87,49 @@ Dependencies are introduced **only when needed** by the active development phase
 
 ## Project Structure
 
-### Current Structure (Phase 0)
+### Current Structure (Phase 1)
 
 ```text
 FluentPath/
 ├── app/
 │   ├── build.gradle                              # App module Gradle config & dependencies
-│   ├── proguard-rules.pro                        # Release shrinking rules (placeholder)
+│   ├── proguard-rules.pro                        # Release shrinking rules
 │   └── src/
 │       ├── main/
 │       │   ├── AndroidManifest.xml               # App metadata & MainActivity registration
 │       │   ├── java/com/ahsan/fluentpath/
-│       │   │   └── MainActivity.java             # Launcher Activity loading XML layout
+│       │   │   ├── MainActivity.java             # BottomNavigationView + Fragment host
+│       │   │   └── ui/
+│       │   │       ├── adapter/
+│       │   │       │   └── SampleWordAdapter.java # Reusable RecyclerView word card adapter
+│       │   │       ├── data/
+│       │   │       │   └── SampleDataProvider.java# Static sample words for Phase 1 UI preview
+│       │   │       ├── dictionary/
+│       │   │       │   └── DictionaryFragment.java# Smart Dictionary screen UI
+│       │   │       ├── home/
+│       │       │       └── HomeFragment.java     # Home overview & daily words preview
+│       │       │   ├── model/
+│       │       │   │   └── SampleWord.java       # Sample word UI data model
+│       │       │   ├── mywords/
+│       │       │   │   └── MyWordsFragment.java  # Saved/bookmarked/difficult filterable UI
+│       │       │   └── practice/
+│       │       │       └── PracticeFragment.java # Practice & quiz modes UI
 │       │   └── res/
-│       │       ├── drawable/                     # Vector launcher background/foreground
+│       │       ├── drawable/                     # Vector icons, pill shapes, hero gradient
 │       │       ├── layout/
-│       │       │   └── activity_main.xml         # Material 3 ConstraintLayout starter screen
+│       │       │   ├── activity_main.xml         # FragmentContainerView + BottomNavigationView
+│       │       │   ├── fragment_home.xml
+│       │       │   ├── fragment_dictionary.xml
+│       │       │   ├── fragment_my_words.xml
+│       │       │   ├── fragment_practice.xml
+│       │       │   └── item_word_card.xml        # Reusable Material 3 word card
+│       │       ├── menu/
+│       │       │   └── bottom_nav_menu.xml       # 4-tab bottom navigation items
 │       │       ├── mipmap-*/                     # App launcher icons
 │       │       ├── values/
 │       │       │   ├── colors.xml                # Navy/Teal/Mint Material 3 palette
-│       │       │   ├── strings.xml               # App text resources
+│       │       │   ├── strings.xml               # App & screen text resources
+│       │       │   ├── styles.xml                # Reusable typography & card styles
 │       │       │   └── themes.xml                # Theme.FluentPath (Material3 Light)
 │       │       └── xml/                          # Android backup & data extraction rules
 │       ├── test/java/com/ahsan/fluentpath/
@@ -132,7 +155,7 @@ FluentPath/
 See [PROJECT_ROADMAP.md](PROJECT_ROADMAP.md) for detailed phase tasks and current status.
 
 - **Phase 0:** Project reset, Java/XML setup, documentation and build verification *(Completed)*
-- **Phase 1:** Professional UI design and navigation
+- **Phase 1:** Professional UI design and navigation *(Completed)*
 - **Phase 2:** Daily vocabulary functionality
 - **Phase 3:** Room database and vocabulary history
 - **Phase 4:** Smart dictionary and multilingual translation

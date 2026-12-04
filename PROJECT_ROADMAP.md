@@ -24,15 +24,14 @@ This document tracks every phase of **FluentPath** (Java + XML + Material Design
 ---
 
 ## Phase 1: Professional UI Design and Navigation
-**Status:** Not Started
+**Status:** Completed (Pending review & Git commit)
 
-- [ ] Design bottom navigation bar and Fragment-based screen switching (Home, Daily, Dictionary, My Words, Practice)
-- [ ] Build reusable XML layout styles/components (cards, chips, badges, section headers)
-- [ ] Design Home screen XML layout
-- [ ] Design Daily Vocabulary screen XML layout (with clearly labeled sample data)
-- [ ] Design Smart Dictionary screen XML layout
-- [ ] Design My Words (Vocabulary History) screen XML layout
-- [ ] Design Practice screen XML layout
+- [x] Design bottom navigation bar (`BottomNavigationView`) and Fragment-based screen switching (`Home`, `Dictionary`, `My Words`, `Practice`)
+- [x] Build reusable XML layout styles/components (`styles.xml`, `item_word_card.xml`, `SampleWordAdapter`, vector icons, pill shapes)
+- [x] Design Home screen XML layout & `HomeFragment` (hero progress card, streak/saved summary, sample daily words preview)
+- [x] Design Smart Dictionary screen XML layout & `DictionaryFragment` (search bar, sample suggestions, hidden-until-requested translation panel)
+- [x] Design My Words screen XML layout & `MyWordsFragment` (search filter, `ChipGroup` filters, `RecyclerView`, empty state)
+- [x] Design Practice screen XML layout & `PracticeFragment` (challenge banner and 4 exercise mode cards)
 
 ---
 

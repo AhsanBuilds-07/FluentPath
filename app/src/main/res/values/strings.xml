@@ -1,8 +1,81 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">FluentPath</string>
-    <string name="app_tagline">Learn words. Build confidence. Speak naturally.</string>
-    <string name="phase_zero_badge">PHASE 0 READY</string>
-    <string name="phase_zero_title">Java &amp; XML Foundation</string>
-    <string name="phase_zero_subtitle">Your Android Views + Material 3 workspace is configured and ready for Phase 1 UI development.</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_dictionary">Dictionary</string>
+    <string name="nav_my_words">My Words</string>
+    <string name="nav_practice">Practice</string>
+
+    <!-- Reusable Labels & Accessibility -->
+    <string name="badge_sample_data">Sample Preview</string>
+    <string name="cd_audio_pronunciation">Listen to pronunciation</string>
+    <string name="cd_bookmark_word">Bookmark word</string>
+    <string name="cd_learned_status">Mark word as learned</string>
+    <string name="label_learned">Learned</string>
+    <string name="label_difficult">Difficult</string>
+    <string name="preview_daily_logic_msg">Sample preview — full daily vocabulary logic will be added in Phase 2.</string>
+    <string name="preview_audio_msg">Sample preview — audio pronunciation will be added in Phase 2.</string>
+
+    <!-- Home Screen -->
+    <string name="home_greeting">Welcome back</string>
+    <string name="home_subtitle">Keep building your everyday English vocabulary.</string>
+    <string name="home_hero_title">Today\'s Vocabulary</string>
+    <string name="home_hero_progress">4 of 10 words learned (Sample)</string>
+    <string name="home_hero_cta">Start Daily Practice</string>
+    <string name="home_streak_value">7 Days</string>
+    <string name="home_streak_label">Current Streak</string>
+    <string name="home_saved_value">28 Words</string>
+    <string name="home_saved_label">Saved Words</string>
+    <string name="home_section_daily">Daily Words Preview</string>
+
+    <!-- Dictionary Screen -->
+    <string name="dict_title">Smart Dictionary</string>
+    <string name="dict_subtitle">Understand words in simple English before translating.</string>
+    <string name="dict_search_hint">Search any English word…</string>
+    <string name="dict_search_button">Search</string>
+    <string name="dict_empty_query_msg">Type a word or tap a sample chip.</string>
+    <string name="dict_quick_try">Try a sample word:</string>
+    <string name="dict_sample_notice">Sample dictionary entry — live API &amp; translations arrive in Phase 4.</string>
+    <string name="dict_meaning_label">Simple Meaning</string>
+    <string name="dict_example_label">Real-Life Example</string>
+    <string name="dict_synonyms_label">Synonyms</string>
+    <string name="dict_antonyms_label">Antonyms</string>
+    <string name="dict_translate_show">Translate to Indian Languages</string>
+    <string name="dict_translate_hide">Hide Translation Panel</string>
+    <string name="dict_translate_info_title">Indian Language Translations (Phase 4)</string>
+    <string name="dict_translate_info_body">Translations remain hidden until you request them. In Phase 4, this panel will display real translations in Hindi, Gujarati, Kannada, Marathi, Bengali, Tamil, Telugu, Malayalam, Punjabi, Urdu, Odia, and Assamese.</string>
+
+    <!-- My Words Screen -->
+    <string name="my_words_title">My Words</string>
+    <string name="my_words_subtitle">Review saved, bookmarked, and difficult words.</string>
+    <string name="my_words_search_hint">Filter your saved words…</string>
+    <string name="chip_all">All</string>
+    <string name="chip_bookmarked">Bookmarked</string>
+    <string name="chip_difficult">Difficult</string>
+    <string name="chip_learned">Learned</string>
+    <string name="my_words_empty_title">No matching words</string>
+    <string name="my_words_empty_subtitle">Try clearing your search or choosing a different filter chip.</string>
+    <string name="my_words_count">Showing %d sample words</string>
+    <string name="sample_word_resilient">Resilient</string>
+    <string name="sample_word_meticulous">Meticulous</string>
+    <string name="sample_word_candid">Candid</string>
+
+    <!-- Practice Screen -->
+    <string name="practice_title">Practice &amp; Quizzes</string>
+    <string name="practice_subtitle">Test your understanding and strengthen long-term memory.</string>
+    <string name="practice_hero_title">Daily Revision Challenge</string>
+    <string name="practice_hero_stats" formatted="false">85% Sample Accuracy • 10 Questions</string>
+    <string name="practice_hero_cta">Start Quick Quiz</string>
+    <string name="practice_modes_title">Exercise Modes</string>
+    <string name="mode_mcq_title">Multiple Choice</string>
+    <string name="mode_mcq_desc">Pick the correct simple meaning from four options.</string>
+    <string name="mode_flashcards_title">Flashcards</string>
+    <string name="mode_flashcards_desc">Flip through daily and bookmarked words quickly.</string>
+    <string name="mode_fill_title">Fill in the Blanks</string>
+    <string name="mode_fill_desc">Complete real-life sentences using the right word.</string>
+    <string name="mode_match_title">Word Matching</string>
+    <string name="mode_match_desc">Connect vocabulary words with their matching meanings.</string>
+    <string name="preview_practice_msg">Interactive quizzes &amp; scoring will be built in Phase 5.</string>
 </resources>

@@ -55,3 +55,42 @@ A chronological record of project milestones, technical decisions, files changed
 ### Next Steps
 - Review and commit Phase 0 changes to GitHub.
 - Begin **Phase 1: Professional UI Design and Navigation** upon approval.
+
+---
+
+## Phase 1: Professional UI Design and Navigation
+
+**Date:** 2026-12-04  
+**Status:** Completed (Pending Git commit & Phase 2 approval)  
+**Suggested Commit:** `feat: implement Phase 1 Material 3 UI and bottom navigation`
+
+### What Was Implemented
+1. **Bottom Navigation & Fragment Host:** Updated `MainActivity.java` and `activity_main.xml` with `FragmentContainerView` and Material 3 `BottomNavigationView` (`res/menu/bottom_nav_menu.xml`) switching between 4 Java Fragments (`HomeFragment`, `DictionaryFragment`, `MyWordsFragment`, `PracticeFragment`) while preserving state across rotation.
+2. **Design System & Reusable Components:**
+   - Added `res/values/styles.xml` for consistent typography and `Widget.FluentPath.Card`.
+   - Added 15 vector icon drawables and 5 rounded pill/gradient drawables (`bg_hero_card.xml`, `bg_pill_*`, `bg_icon_circle_teal.xml`).
+   - Created reusable `item_word_card.xml` and `SampleWordAdapter.java` (`androidx.recyclerview:recyclerview:1.4.0`), shared by both Home and My Words screens.
+   - Created `SampleWord.java` and `SampleDataProvider.java` strictly for Phase 1 UI preview data.
+3. **Four Core Screens:**
+   - **Home (`HomeFragment` + `fragment_home.xml`):** Greeting header, Navy-to-Teal hero card with `LinearProgressIndicator`, streak & saved stats cards, and sample daily words `RecyclerView`.
+   - **Dictionary (`DictionaryFragment` + `fragment_dictionary.xml`):** Search bar, sample word chips, detailed word card (pronunciation, part of speech, meaning, example, synonyms, antonyms), and an on-demand **Translate** toggle panel (kept hidden until clicked).
+   - **My Words (`MyWordsFragment` + `fragment_my_words.xml`):** Real-time text filter, single-selection `ChipGroup` (`All`, `Bookmarked`, `Difficult`, `Learned`), `RecyclerView`, live count label, and empty state view.
+   - **Practice (`PracticeFragment` + `fragment_practice.xml`):** Daily revision challenge banner and 4 exercise mode cards (Multiple Choice, Flashcards, Fill in the Blanks, Word Matching).
+
+### Important Technical Decisions
+- Used `BottomNavigationView` + `getSupportFragmentManager()` instead of complex XML navigation graphs so navigation logic stays transparent and easy to follow in Java.
+- Avoided theme/fragment background overdraw by relying on `Theme.FluentPath`'s `android:colorBackground`.
+- Used string resources with placeholders (`formatted="false"` where needed) so `./gradlew lintDebug` passes with zero errors.
+
+### Errors Fixed
+- Fixed `StringFormatInvalid` lint error on `practice_hero_stats` (`85% Sample Accuracy`) by setting `formatted="false"`.
+- Fixed `SetTextI18n`, `HardcodedText`, and `Overdraw` lint warnings across layouts and `MyWordsFragment`.
+
+### What I Learned
+- How `FragmentContainerView` and `BottomNavigationView` work together in `MainActivity.java` using `savedInstanceState == null`.
+- How `RecyclerView.Adapter` + `ViewHolder` + `LayoutInflater` recycle a single XML card (`item_word_card.xml`) across multiple screens.
+- How `ChipGroup` and `TextWatcher` filter lists interactively in Java.
+
+### Next Steps
+- Review, test on an emulator or phone, and commit Phase 1 to GitHub.
+- Begin **Phase 2: Daily Vocabulary Functionality** upon approval.
