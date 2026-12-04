@@ -16,9 +16,11 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.ahsan.fluentpath.R;
-import com.ahsan.fluentpath.ui.adapter.SampleWordAdapter;
-import com.ahsan.fluentpath.ui.data.SampleDataProvider;
-import com.ahsan.fluentpath.ui.model.SampleWord;
+import com.ahsan.fluentpath.data.DailyVocabularyRepository;
+import com.ahsan.fluentpath.model.Word;
+import com.ahsan.fluentpath.ui.adapter.WordAdapter;
+import com.ahsan.fluentpath.ui.detail.WordDetailBottomSheet;
+import com.ahsan.fluentpath.util.PronunciationHelper;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
@@ -28,12 +30,14 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * My Words screen displaying sample saved, bookmarked, and difficult words with filter chips.
+ * My Words screen displaying unlocked, bookmarked, difficult, and learned words with live filtering.
  */
 public class MyWordsFragment extends Fragment {
 
-    private List<SampleWord> allSampleWords;
-    private SampleWordAdapter adapter;
+    private DailyVocabularyRepository repository;
+    private PronunciationHelper pronunciationHelper;
+    private List<Word> historyWords = new ArrayList<>();
+    private WordAdapter adapter;
     private RecyclerView rvMyWords;
     private LinearLayout layoutEmptyWords;
     private TextView tvWordCount;
@@ -55,7 +59,8 @@ public class MyWordsFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        allSampleWords = SampleDataProvider.getDictionarySampleWords();
+        repository = new DailyVocabularyRepository(requireContext());
+        pronunciationHelper = new PronunciationHelper(requireContext());
 
         rvMyWords = view.findViewById(R.id.rvMyWords);
         layoutEmptyWords = view.findViewById(R.id.layoutEmptyWords);
@@ -64,23 +69,39 @@ public class MyWordsFragment extends Fragment {
         ChipGroup chipGroupFilter = view.findViewById(R.id.chipGroupFilter);
 
         rvMyWords.setLayoutManager(new LinearLayoutManager(requireContext()));
-        adapter = new SampleWordAdapter(allSampleWords, new SampleWordAdapter.OnWordActionListener() {
+        adapter = new WordAdapter(null, new WordAdapter.OnWordActionListener() {
             @Override
-            public void onCardClicked(SampleWord word) {
-                Snackbar.make(view, word.getWord() + ": " + getString(R.string.preview_daily_logic_msg), Snackbar.LENGTH_SHORT).show();
+            public void onCardClicked(Word word) {
+                WordDetailBottomSheet.newInstance(word.getId())
+                        .show(getParentFragmentManager(), "word_detail");
             }
 
             @Override
-            public void onAudioClicked(SampleWord word) {
-                Snackbar.make(view, getString(R.string.preview_audio_msg), Snackbar.LENGTH_SHORT).show();
+            public void onAudioClicked(Word word) {
+                if (!pronunciationHelper.speak(word.getWord())) {
+                    Snackbar.make(view, getString(R.string.tts_unavailable_msg), Snackbar.LENGTH_SHORT).show();
+                }
             }
 
             @Override
-            public void onBookmarkClicked(SampleWord word) {
-                Snackbar.make(view, getString(R.string.preview_daily_logic_msg), Snackbar.LENGTH_SHORT).show();
+            public void onBookmarkClicked(Word word) {
+                repository.setWordBookmarked(word.getId(), !word.isBookmarked());
+                reloadAndFilter();
+            }
+
+            @Override
+            public void onLearnedClicked(Word word) {
+                repository.setWordLearned(word.getId(), !word.isLearned());
+                reloadAndFilter();
             }
         });
         rvMyWords.setAdapter(adapter);
+
+        getParentFragmentManager().setFragmentResultListener(
+                WordDetailBottomSheet.RESULT_KEY,
+                getViewLifecycleOwner(),
+                (requestKey, bundle) -> reloadAndFilter()
+        );
 
         chipGroupFilter.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (!checkedIds.isEmpty()) {
@@ -107,13 +128,32 @@ public class MyWordsFragment extends Fragment {
             }
         });
 
+        reloadAndFilter();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        reloadAndFilter();
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        if (pronunciationHelper != null) {
+            pronunciationHelper.shutdown();
+        }
+    }
+
+    private void reloadAndFilter() {
+        historyWords = repository.getHistoryWords();
         applyFilters();
     }
 
     private void applyFilters() {
-        List<SampleWord> filtered = new ArrayList<>();
+        List<Word> filtered = new ArrayList<>();
 
-        for (SampleWord item : allSampleWords) {
+        for (Word item : historyWords) {
             if (!matchesChip(item)) {
                 continue;
             }
@@ -126,14 +166,14 @@ public class MyWordsFragment extends Fragment {
         }
 
         adapter.updateWords(filtered);
-        tvWordCount.setText(getString(R.string.my_words_count, filtered.size()));
+        tvWordCount.setText(getString(R.string.my_words_count_live, filtered.size()));
 
         boolean isEmpty = filtered.isEmpty();
         rvMyWords.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
         layoutEmptyWords.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
     }
 
-    private boolean matchesChip(SampleWord item) {
+    private boolean matchesChip(Word item) {
         if (selectedChipId == R.id.chipBookmarked) {
             return item.isBookmarked();
         } else if (selectedChipId == R.id.chipDifficult) {

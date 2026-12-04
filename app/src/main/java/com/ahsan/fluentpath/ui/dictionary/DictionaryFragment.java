@@ -15,8 +15,9 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.ahsan.fluentpath.R;
-import com.ahsan.fluentpath.ui.data.SampleDataProvider;
-import com.ahsan.fluentpath.ui.model.SampleWord;
+import com.ahsan.fluentpath.data.VocabularyBank;
+import com.ahsan.fluentpath.model.Word;
+import com.ahsan.fluentpath.util.PronunciationHelper;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.snackbar.Snackbar;
@@ -26,7 +27,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Smart Dictionary screen UI using sample preview entries and an on-demand translation toggle.
+ * Smart Dictionary screen UI using local vocabulary entries and live TTS pronunciation.
+ * Online dictionary API lookup and Indian-language translations will be integrated in Phase 4.
  */
 public class DictionaryFragment extends Fragment {
 
@@ -41,7 +43,9 @@ public class DictionaryFragment extends Fragment {
     private MaterialButton btnToggleTranslate;
     private LinearLayout layoutTranslationPanel;
 
-    private List<SampleWord> sampleWords;
+    private List<Word> localWords;
+    private Word currentWord;
+    private PronunciationHelper pronunciationHelper;
     private boolean isTranslationVisible = false;
 
     @Nullable
@@ -58,7 +62,8 @@ public class DictionaryFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        sampleWords = SampleDataProvider.getDictionarySampleWords();
+        localWords = VocabularyBank.getAllWords();
+        pronunciationHelper = new PronunciationHelper(requireContext());
 
         etSearchWord = view.findViewById(R.id.etSearchWord);
         tvDictWord = view.findViewById(R.id.tvDictWord);
@@ -78,8 +83,7 @@ public class DictionaryFragment extends Fragment {
         Chip chipMeticulous = view.findViewById(R.id.chipSampleMeticulous);
         Chip chipCandid = view.findViewById(R.id.chipSampleCandid);
 
-        // Show the first sample word by default
-        bindWord(sampleWords.get(0));
+        bindWord(localWords.get(0));
 
         chipResilient.setOnClickListener(v -> previewSampleWord("Resilient", view));
         chipMeticulous.setOnClickListener(v -> previewSampleWord("Meticulous", view));
@@ -94,14 +98,24 @@ public class DictionaryFragment extends Fragment {
             return false;
         });
 
-        btnDictAudio.setOnClickListener(v ->
-                Snackbar.make(view, getString(R.string.preview_audio_msg), Snackbar.LENGTH_SHORT).show()
-        );
+        btnDictAudio.setOnClickListener(v -> {
+            if (currentWord == null || !pronunciationHelper.speak(currentWord.getWord())) {
+                Snackbar.make(view, getString(R.string.tts_unavailable_msg), Snackbar.LENGTH_SHORT).show();
+            }
+        });
 
         btnToggleTranslate.setOnClickListener(v -> {
             isTranslationVisible = !isTranslationVisible;
             updateTranslationPanel();
         });
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        if (pronunciationHelper != null) {
+            pronunciationHelper.shutdown();
+        }
     }
 
     private void previewSampleWord(String wordName, View rootView) {
@@ -121,7 +135,7 @@ public class DictionaryFragment extends Fragment {
 
     private void findAndBindSample(String query, View rootView) {
         String normalized = query.toLowerCase(Locale.ROOT);
-        for (SampleWord item : sampleWords) {
+        for (Word item : localWords) {
             if (item.getWord().toLowerCase(Locale.ROOT).equals(normalized)) {
                 bindWord(item);
                 return;
@@ -130,16 +144,17 @@ public class DictionaryFragment extends Fragment {
         Snackbar.make(rootView, getString(R.string.dict_sample_notice), Snackbar.LENGTH_SHORT).show();
     }
 
-    private void bindWord(SampleWord word) {
+    private void bindWord(Word word) {
+        currentWord = word;
         tvDictWord.setText(word.getWord());
         tvDictPronunciation.setText(word.getPronunciation());
         tvDictPartOfSpeech.setText(word.getPartOfSpeech());
         tvDictMeaning.setText(word.getMeaning());
-        tvDictExample.setText(word.getExample());
+        tvDictExample.setText(getString(R.string.word_example_quoted, word.getExample()));
         tvDictSynonyms.setText(word.getSynonyms());
         tvDictAntonyms.setText(word.getAntonyms());
 
-        // Reset translation panel so translations always stay hidden until requested
+        // Translations always stay hidden until requested
         isTranslationVisible = false;
         updateTranslationPanel();
     }

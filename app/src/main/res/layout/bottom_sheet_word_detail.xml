@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/fluent_card">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="24dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="28dp">
+
+        <!-- Drag Handle -->
+        <View
+            android:layout_width="40dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:background="@color/fluent_outline" />
+
+        <!-- Word Header -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvDetailWord"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/fluent_navy"
+                    android:textSize="26sp"
+                    android:textStyle="bold"
+                    tools:text="Resilient" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvDetailPronunciation"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/fluent_text_muted"
+                        android:textSize="14sp"
+                        tools:text="/rɪˈzɪliənt/" />
+
+                    <TextView
+                        android:id="@+id/tvDetailPartOfSpeech"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_pill_mint"
+                        android:paddingStart="10dp"
+                        android:paddingTop="2dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="2dp"
+                        android:textColor="@color/fluent_navy"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        tools:text="Adjective" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/btnDetailAudio"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_icon_circle_teal"
+                android:contentDescription="@string/cd_audio_pronunciation"
+                android:padding="12dp"
+                android:src="@drawable/ic_volume_up"
+                app:tint="@color/fluent_teal" />
+        </LinearLayout>
+
+        <!-- Meaning -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="@string/dict_meaning_label"
+            android:textColor="@color/fluent_teal"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvDetailMeaning"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:lineSpacingExtra="4dp"
+            android:textColor="@color/fluent_text_primary"
+            android:textSize="16sp"
+            tools:text="Able to recover quickly from difficult situations or setbacks." />
+
+        <!-- Real-Life Example -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/dict_example_label"
+            android:textColor="@color/fluent_teal"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvDetailExample"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/bg_pill_teal_soft"
+            android:lineSpacingExtra="3dp"
+            android:padding="14dp"
+            android:textColor="@color/fluent_navy"
+            android:textSize="14sp"
+            android:textStyle="italic"
+            tools:text="She remained resilient even after missing the first project deadline." />
+
+        <!-- Synonyms -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/dict_synonyms_label"
+            android:textColor="@color/fluent_teal"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvDetailSynonyms"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/fluent_text_primary"
+            android:textSize="14sp"
+            tools:text="adaptable, strong, flexible" />
+
+        <!-- Antonyms -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="@string/dict_antonyms_label"
+            android:textColor="@color/fluent_teal"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvDetailAntonyms"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/fluent_text_primary"
+            android:textSize="14sp"
+            tools:text="fragile, rigid, vulnerable" />
+
+        <!-- Common Phrases -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="@string/word_phrases_label"
+            android:textColor="@color/fluent_teal"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvDetailPhrases"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/fluent_text_primary"
+            android:textSize="14sp"
+            tools:text="resilient mindset, emotionally resilient" />
+
+        <!-- Action Buttons -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDetailLearned"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:text="@string/action_mark_learned"
+            app:backgroundTint="@color/fluent_navy"
+            app:cornerRadius="14dp"
+            app:icon="@drawable/ic_check_circle" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDetailBookmark"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:text="@string/action_bookmark"
+                android:textColor="@color/fluent_navy"
+                app:cornerRadius="14dp"
+                app:icon="@drawable/ic_bookmark_outline"
+                app:iconTint="@color/fluent_teal"
+                app:strokeColor="@color/fluent_outline" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDetailDifficult"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:text="@string/action_mark_difficult"
+                android:textColor="@color/fluent_navy"
+                app:cornerRadius="14dp"
+                app:icon="@drawable/ic_flag"
+                app:iconTint="@color/fluent_amber_text"
+                app:strokeColor="@color/fluent_outline" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+</androidx.core.widget.NestedScrollView>

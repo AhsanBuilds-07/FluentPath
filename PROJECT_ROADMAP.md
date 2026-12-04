@@ -36,13 +36,13 @@ This document tracks every phase of **FluentPath** (Java + XML + Material Design
 ---
 
 ## Phase 2: Daily Vocabulary Functionality
-**Status:** Not Started
+**Status:** Completed (Pending review & Git commit)
 
-- [ ] Create Java `Word` model class and vocabulary repository
-- [ ] Display 10 intermediate everyday words daily without repeating previously selected sets
-- [ ] Build word detail view/bottom sheet (meaning, pronunciation, example, synonyms, antonyms, phrases)
-- [ ] Add audio pronunciation using Android `TextToSpeech`
-- [ ] Implement Mark as Learned, Bookmark, and `SharedPreferences` / progress tracking
+- [x] Create Java `Word` model class (`model/Word.java`) and 30-word `VocabularyBank`
+- [x] Display 10 intermediate everyday words daily (`DailyWordSelector`) without repeating previously selected sets
+- [x] Build word detail bottom sheet (`WordDetailBottomSheet` + `bottom_sheet_word_detail.xml`) with meaning, pronunciation, example, synonyms, antonyms, and common phrases
+- [x] Add live audio pronunciation using Android `TextToSpeech` (`PronunciationHelper`)
+- [x] Implement Mark as Learned, Bookmark, Difficult status, and `SharedPreferences` progress/streak tracking (`DailyVocabularyRepository`)
 
 ---
 

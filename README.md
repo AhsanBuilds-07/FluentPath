@@ -57,7 +57,7 @@ Dependencies are introduced **only when needed** by the active development phase
 | **Local Database** | Room Database | Planned (Phase 3) |
 | **API Integration** | Retrofit | Planned (Phase 4) |
 | **Background Tasks** | WorkManager | Planned (Phase 6) |
-| **Local Preferences** | `SharedPreferences` | Planned (Phase 2/5) |
+| **Local Preferences** | `SharedPreferences` (Phase 2 daily state & streak) | Configured (Phase 2) |
 
 ---
 
@@ -87,7 +87,7 @@ Dependencies are introduced **only when needed** by the active development phase
 
 ## Project Structure
 
-### Current Structure (Phase 1)
+### Current Structure (Phase 2)
 
 ```text
 FluentPath/
@@ -99,25 +99,32 @@ FluentPath/
 │       │   ├── AndroidManifest.xml               # App metadata & MainActivity registration
 │       │   ├── java/com/ahsan/fluentpath/
 │       │   │   ├── MainActivity.java             # BottomNavigationView + Fragment host
-│       │   │   └── ui/
-│       │   │       ├── adapter/
-│       │   │       │   └── SampleWordAdapter.java # Reusable RecyclerView word card adapter
-│       │   │       ├── data/
-│       │   │       │   └── SampleDataProvider.java# Static sample words for Phase 1 UI preview
-│       │   │       ├── dictionary/
-│       │   │       │   └── DictionaryFragment.java# Smart Dictionary screen UI
-│       │   │       ├── home/
-│       │       │       └── HomeFragment.java     # Home overview & daily words preview
-│       │       │   ├── model/
-│       │       │   │   └── SampleWord.java       # Sample word UI data model
-│       │       │   ├── mywords/
-│       │       │   │   └── MyWordsFragment.java  # Saved/bookmarked/difficult filterable UI
-│       │       │   └── practice/
-│       │       │       └── PracticeFragment.java # Practice & quiz modes UI
+│       │   │   ├── data/
+│       │   │   │   ├── DailyVocabularyRepository.java # SharedPreferences persistence & streak logic
+│       │   │   │   ├── DailyWordSelector.java    # Non-repeating 10-word daily selector
+│       │   │   │   └── VocabularyBank.java       # 30 curated intermediate everyday words
+│       │   │   ├── model/
+│       │   │   │   └── Word.java                 # Core Word data model with status flags
+│       │   │   ├── ui/
+│       │   │   │   ├── adapter/
+│       │   │   │   │   └── WordAdapter.java      # Reusable RecyclerView word card adapter
+│       │   │   │   ├── detail/
+│       │   │   │   │   └── WordDetailBottomSheet.java # Word detail modal & status toggles
+│       │   │   │   ├── dictionary/
+│       │   │   │   │   └── DictionaryFragment.java# Dictionary search & TTS audio
+│       │   │   │   ├── home/
+│       │   │   │       └── HomeFragment.java     # Daily 10 words, streak & live progress
+│       │   │   │   ├── mywords/
+│       │   │   │   │   └── MyWordsFragment.java  # Unlocked, saved, difficult & learned words
+│       │   │   │   └── practice/
+│       │   │   │       └── PracticeFragment.java # Practice & quiz modes UI (Phase 5)
+│       │   │   └── util/
+│       │   │       └── PronunciationHelper.java  # Android TextToSpeech audio wrapper
 │       │   └── res/
 │       │       ├── drawable/                     # Vector icons, pill shapes, hero gradient
 │       │       ├── layout/
 │       │       │   ├── activity_main.xml         # FragmentContainerView + BottomNavigationView
+│       │       │   ├── bottom_sheet_word_detail.xml # Word detail modal bottom sheet
 │       │       │   ├── fragment_home.xml
 │       │       │   ├── fragment_dictionary.xml
 │       │       │   ├── fragment_my_words.xml
@@ -133,6 +140,7 @@ FluentPath/
 │       │       │   └── themes.xml                # Theme.FluentPath (Material3 Light)
 │       │       └── xml/                          # Android backup & data extraction rules
 │       ├── test/java/com/ahsan/fluentpath/
+│       │   ├── DailyWordSelectorTest.java        # Unit tests for daily selection & cycle reset
 │       │   └── ExampleUnitTest.java              # Local JVM unit test
 │       └── androidTest/java/com/ahsan/fluentpath/
 │           └── ExampleInstrumentedTest.java      # On-device instrumentation test
@@ -156,7 +164,7 @@ See [PROJECT_ROADMAP.md](PROJECT_ROADMAP.md) for detailed phase tasks and curren
 
 - **Phase 0:** Project reset, Java/XML setup, documentation and build verification *(Completed)*
 - **Phase 1:** Professional UI design and navigation *(Completed)*
-- **Phase 2:** Daily vocabulary functionality
+- **Phase 2:** Daily vocabulary functionality *(Completed)*
 - **Phase 3:** Room database and vocabulary history
 - **Phase 4:** Smart dictionary and multilingual translation
 - **Phase 5:** Quizzes, revision and progress tracking

@@ -10,25 +10,35 @@
 
     <!-- Reusable Labels & Accessibility -->
     <string name="badge_sample_data">Sample Preview</string>
+    <string name="badge_daily_set">10 Words</string>
     <string name="cd_audio_pronunciation">Listen to pronunciation</string>
     <string name="cd_bookmark_word">Bookmark word</string>
     <string name="cd_learned_status">Mark word as learned</string>
     <string name="label_learned">Learned</string>
     <string name="label_difficult">Difficult</string>
-    <string name="preview_daily_logic_msg">Sample preview — full daily vocabulary logic will be added in Phase 2.</string>
-    <string name="preview_audio_msg">Sample preview — audio pronunciation will be added in Phase 2.</string>
+    <string name="word_phrases_label">Common Phrases</string>
+    <string name="word_example_quoted">“%s”</string>
+    <string name="tts_unavailable_msg">Audio pronunciation is still initializing or unavailable on this device.</string>
+
+    <!-- Word Detail Bottom Sheet Actions -->
+    <string name="action_mark_learned">Mark as Learned</string>
+    <string name="action_learned_done">Learned ✓</string>
+    <string name="action_bookmark">Bookmark</string>
+    <string name="action_bookmarked_done">Bookmarked</string>
+    <string name="action_mark_difficult">Difficult</string>
+    <string name="action_difficult_done">Difficult ✓</string>
 
     <!-- Home Screen -->
     <string name="home_greeting">Welcome back</string>
-    <string name="home_subtitle">Keep building your everyday English vocabulary.</string>
+    <string name="home_subtitle">Master 10 everyday English words each day.</string>
     <string name="home_hero_title">Today\'s Vocabulary</string>
-    <string name="home_hero_progress">4 of 10 words learned (Sample)</string>
+    <string name="home_hero_progress_count">%1$d of %2$d words learned today</string>
     <string name="home_hero_cta">Start Daily Practice</string>
-    <string name="home_streak_value">7 Days</string>
+    <string name="home_streak_days">%d Days</string>
     <string name="home_streak_label">Current Streak</string>
-    <string name="home_saved_value">28 Words</string>
-    <string name="home_saved_label">Saved Words</string>
-    <string name="home_section_daily">Daily Words Preview</string>
+    <string name="home_saved_count">%d Words</string>
+    <string name="home_saved_label">Bookmarked</string>
+    <string name="home_section_today">Today\'s 10 Words</string>
 
     <!-- Dictionary Screen -->
     <string name="dict_title">Smart Dictionary</string>
@@ -49,15 +59,15 @@
 
     <!-- My Words Screen -->
     <string name="my_words_title">My Words</string>
-    <string name="my_words_subtitle">Review saved, bookmarked, and difficult words.</string>
-    <string name="my_words_search_hint">Filter your saved words…</string>
+    <string name="my_words_subtitle">Review unlocked, bookmarked, and difficult words.</string>
+    <string name="my_words_search_hint">Filter your words…</string>
     <string name="chip_all">All</string>
     <string name="chip_bookmarked">Bookmarked</string>
     <string name="chip_difficult">Difficult</string>
     <string name="chip_learned">Learned</string>
     <string name="my_words_empty_title">No matching words</string>
     <string name="my_words_empty_subtitle">Try clearing your search or choosing a different filter chip.</string>
-    <string name="my_words_count">Showing %d sample words</string>
+    <string name="my_words_count_live">Showing %d words</string>
     <string name="sample_word_resilient">Resilient</string>
     <string name="sample_word_meticulous">Meticulous</string>
     <string name="sample_word_candid">Candid</string>

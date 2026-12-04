@@ -94,3 +94,39 @@ A chronological record of project milestones, technical decisions, files changed
 ### Next Steps
 - Review, test on an emulator or phone, and commit Phase 1 to GitHub.
 - Begin **Phase 2: Daily Vocabulary Functionality** upon approval.
+
+---
+
+## Phase 2: Daily Vocabulary Functionality
+
+**Date:** 2026-12-04  
+**Status:** Completed (Pending Git commit & Phase 3 approval)  
+**Suggested Commit:** `feat: implement Phase 2 daily vocabulary logic and TTS pronunciation`
+
+### What Was Implemented
+1. **Vocabulary Model & Curated Bank:**
+   - Created `Word.java` (`id`, `word`, `pronunciation`, `partOfSpeech`, `meaning`, `example`, `synonyms`, `antonyms`, `commonPhrases`, `learned`, `bookmarked`, `difficult`).
+   - Created `VocabularyBank.java` with 30 intermediate everyday English words.
+   - Removed temporary Phase 1 preview classes (`SampleWord`, `SampleDataProvider`, `SampleWordAdapter`).
+2. **Non-Repeating Daily Word Selection & Local Progress:**
+   - Created `DailyWordSelector.java` to pick 10 unique words per day without repeating words used in earlier daily sets until the full bank is covered.
+   - Created `DailyVocabularyRepository.java` using `SharedPreferences` to persist today's 10 words, unlocked history words, learned/bookmarked/difficult flags, and daily learning streak.
+3. **Word Detail Bottom Sheet & Audio Pronunciation:**
+   - Created `PronunciationHelper.java` wrapping Android's built-in `TextToSpeech` with clean lifecycle shutdown.
+   - Created `WordDetailBottomSheet.java` and `bottom_sheet_word_detail.xml` displaying full word details (including Common Phrases) and interactive toggles for Learned, Bookmarked, and Difficult.
+   - Created `WordAdapter.java` and updated `HomeFragment`, `MyWordsFragment`, and `DictionaryFragment` to use real `Word` state and live `TextToSpeech`.
+4. **Unit Tests:** Added `DailyWordSelectorTest.java` verifying 30 unique words across 3 consecutive daily sets and graceful cycle reset.
+
+### Important Technical Decisions
+- Separated `DailyWordSelector` (pure Java) from `DailyVocabularyRepository` (`SharedPreferences`) so daily word selection logic is easy to read and verify with fast JVM unit tests.
+- Always copied `Set<String>` returned by `SharedPreferences.getStringSet(...)` before editing to prevent Android's well-known `SharedPreferences` in-place mutation bug.
+- Added zero external dependencies (`TextToSpeech`, `SharedPreferences`, and `BottomSheetDialogFragment` are already available).
+
+### What I Learned
+- How `SharedPreferences` stores key-value state and why defensive copying of `Set<String>` matters.
+- How `BottomSheetDialogFragment` communicates changes back to a parent Fragment via `getParentFragmentManager().setFragmentResult(...)`.
+- How Android `TextToSpeech` initializes asynchronously and must be shut down in `onDestroyView()`.
+
+### Next Steps
+- Test Phase 2 on phone/emulator and commit to GitHub.
+- Begin **Phase 3: Room Database and Vocabulary History** upon approval.

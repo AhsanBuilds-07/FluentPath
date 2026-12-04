@@ -4,7 +4,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -12,33 +11,34 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.ahsan.fluentpath.R;
-import com.ahsan.fluentpath.ui.model.SampleWord;
+import com.ahsan.fluentpath.model.Word;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Reusable RecyclerView adapter that binds SampleWord objects into item_word_card.xml.
+ * Reusable RecyclerView adapter that displays Word items inside item_word_card.xml.
  */
-public class SampleWordAdapter extends RecyclerView.Adapter<SampleWordAdapter.WordViewHolder> {
+public class WordAdapter extends RecyclerView.Adapter<WordAdapter.WordViewHolder> {
 
     public interface OnWordActionListener {
-        void onCardClicked(SampleWord word);
-        void onAudioClicked(SampleWord word);
-        void onBookmarkClicked(SampleWord word);
+        void onCardClicked(Word word);
+        void onAudioClicked(Word word);
+        void onBookmarkClicked(Word word);
+        void onLearnedClicked(Word word);
     }
 
-    private final List<SampleWord> words = new ArrayList<>();
+    private final List<Word> words = new ArrayList<>();
     private final OnWordActionListener listener;
 
-    public SampleWordAdapter(List<SampleWord> initialWords, OnWordActionListener listener) {
+    public WordAdapter(List<Word> initialWords, OnWordActionListener listener) {
         if (initialWords != null) {
             this.words.addAll(initialWords);
         }
         this.listener = listener;
     }
 
-    public void updateWords(List<SampleWord> updatedWords) {
+    public void updateWords(List<Word> updatedWords) {
         words.clear();
         if (updatedWords != null) {
             words.addAll(updatedWords);
@@ -56,7 +56,7 @@ public class SampleWordAdapter extends RecyclerView.Adapter<SampleWordAdapter.Wo
 
     @Override
     public void onBindViewHolder(@NonNull WordViewHolder holder, int position) {
-        SampleWord item = words.get(position);
+        Word item = words.get(position);
         holder.bind(item, listener);
     }
 
@@ -74,7 +74,7 @@ public class SampleWordAdapter extends RecyclerView.Adapter<SampleWordAdapter.Wo
         private final TextView tvExample;
         private final TextView tvLearnedBadge;
         private final TextView tvDifficultBadge;
-        private final ImageView ivLearnedIcon;
+        private final ImageButton btnLearned;
         private final ImageButton btnAudio;
         private final ImageButton btnBookmark;
 
@@ -87,17 +87,17 @@ public class SampleWordAdapter extends RecyclerView.Adapter<SampleWordAdapter.Wo
             tvExample = itemView.findViewById(R.id.tvExample);
             tvLearnedBadge = itemView.findViewById(R.id.tvLearnedBadge);
             tvDifficultBadge = itemView.findViewById(R.id.tvDifficultBadge);
-            ivLearnedIcon = itemView.findViewById(R.id.ivLearnedIcon);
+            btnLearned = itemView.findViewById(R.id.btnLearned);
             btnAudio = itemView.findViewById(R.id.btnAudio);
             btnBookmark = itemView.findViewById(R.id.btnBookmark);
         }
 
-        void bind(SampleWord word, OnWordActionListener listener) {
+        void bind(Word word, OnWordActionListener listener) {
             tvWord.setText(word.getWord());
             tvPronunciation.setText(word.getPronunciation());
             tvPartOfSpeech.setText(word.getPartOfSpeech());
             tvMeaning.setText(word.getMeaning());
-            tvExample.setText(word.getExample());
+            tvExample.setText(itemView.getContext().getString(R.string.word_example_quoted, word.getExample()));
 
             tvLearnedBadge.setVisibility(word.isLearned() ? View.VISIBLE : View.GONE);
             tvDifficultBadge.setVisibility(word.isDifficult() ? View.VISIBLE : View.GONE);
@@ -106,7 +106,7 @@ public class SampleWordAdapter extends RecyclerView.Adapter<SampleWordAdapter.Wo
                     itemView.getContext(),
                     word.isLearned() ? R.color.fluent_teal : R.color.fluent_outline
             );
-            ivLearnedIcon.setColorFilter(learnedTint);
+            btnLearned.setColorFilter(learnedTint);
 
             btnBookmark.setImageResource(
                     word.isBookmarked()
@@ -132,6 +132,11 @@ public class SampleWordAdapter extends RecyclerView.Adapter<SampleWordAdapter.Wo
             btnBookmark.setOnClickListener(v -> {
                 if (listener != null) {
                     listener.onBookmarkClicked(word);
+                }
+            });
+            btnLearned.setOnClickListener(v -> {
+                if (listener != null) {
+                    listener.onLearnedClicked(word);
                 }
             });
         }

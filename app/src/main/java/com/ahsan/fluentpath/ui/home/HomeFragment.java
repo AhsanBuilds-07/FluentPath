@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -13,16 +14,31 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.ahsan.fluentpath.MainActivity;
 import com.ahsan.fluentpath.R;
-import com.ahsan.fluentpath.ui.adapter.SampleWordAdapter;
-import com.ahsan.fluentpath.ui.data.SampleDataProvider;
-import com.ahsan.fluentpath.ui.model.SampleWord;
+import com.ahsan.fluentpath.data.DailyVocabularyRepository;
+import com.ahsan.fluentpath.model.Word;
+import com.ahsan.fluentpath.ui.adapter.WordAdapter;
+import com.ahsan.fluentpath.ui.detail.WordDetailBottomSheet;
+import com.ahsan.fluentpath.util.PronunciationHelper;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
 
+import java.util.List;
+
 /**
- * Home screen showing daily vocabulary progress, quick stats, and sample daily word cards.
+ * Home screen displaying today's 10 daily vocabulary words, learning progress, and streak summary.
  */
 public class HomeFragment extends Fragment {
+
+    private DailyVocabularyRepository repository;
+    private PronunciationHelper pronunciationHelper;
+    private WordAdapter adapter;
+
+    private TextView tvDailyDateBadge;
+    private TextView tvHeroProgress;
+    private LinearProgressIndicator progressDaily;
+    private TextView tvStreakValue;
+    private TextView tvSavedValue;
 
     @Nullable
     @Override
@@ -38,6 +54,15 @@ public class HomeFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        repository = new DailyVocabularyRepository(requireContext());
+        pronunciationHelper = new PronunciationHelper(requireContext());
+
+        tvDailyDateBadge = view.findViewById(R.id.tvDailyDateBadge);
+        tvHeroProgress = view.findViewById(R.id.tvHeroProgress);
+        progressDaily = view.findViewById(R.id.progressDaily);
+        tvStreakValue = view.findViewById(R.id.tvStreakValue);
+        tvSavedValue = view.findViewById(R.id.tvSavedValue);
+
         MaterialButton btnHeroPractice = view.findViewById(R.id.btnHeroPractice);
         btnHeroPractice.setOnClickListener(v -> {
             if (getActivity() instanceof MainActivity) {
@@ -48,29 +73,73 @@ public class HomeFragment extends Fragment {
         RecyclerView rvDailyPreview = view.findViewById(R.id.rvDailyPreview);
         rvDailyPreview.setLayoutManager(new LinearLayoutManager(requireContext()));
 
-        SampleWordAdapter adapter = new SampleWordAdapter(
-                SampleDataProvider.getHomePreviewWords(),
-                new SampleWordAdapter.OnWordActionListener() {
-                    @Override
-                    public void onCardClicked(SampleWord word) {
-                        showMessage(view, word.getWord() + ": " + getString(R.string.preview_daily_logic_msg));
-                    }
+        adapter = new WordAdapter(null, new WordAdapter.OnWordActionListener() {
+            @Override
+            public void onCardClicked(Word word) {
+                WordDetailBottomSheet.newInstance(word.getId())
+                        .show(getParentFragmentManager(), "word_detail");
+            }
 
-                    @Override
-                    public void onAudioClicked(SampleWord word) {
-                        showMessage(view, getString(R.string.preview_audio_msg));
-                    }
-
-                    @Override
-                    public void onBookmarkClicked(SampleWord word) {
-                        showMessage(view, getString(R.string.preview_daily_logic_msg));
-                    }
+            @Override
+            public void onAudioClicked(Word word) {
+                if (!pronunciationHelper.speak(word.getWord())) {
+                    Snackbar.make(view, getString(R.string.tts_unavailable_msg), Snackbar.LENGTH_SHORT).show();
                 }
-        );
+            }
+
+            @Override
+            public void onBookmarkClicked(Word word) {
+                boolean next = !word.isBookmarked();
+                repository.setWordBookmarked(word.getId(), next);
+                refreshDailyWords();
+            }
+
+            @Override
+            public void onLearnedClicked(Word word) {
+                boolean next = !word.isLearned();
+                repository.setWordLearned(word.getId(), next);
+                refreshDailyWords();
+            }
+        });
         rvDailyPreview.setAdapter(adapter);
+
+        getParentFragmentManager().setFragmentResultListener(
+                WordDetailBottomSheet.RESULT_KEY,
+                getViewLifecycleOwner(),
+                (requestKey, bundle) -> refreshDailyWords()
+        );
+
+        refreshDailyWords();
     }
 
-    private void showMessage(View rootView, String message) {
-        Snackbar.make(rootView, message, Snackbar.LENGTH_SHORT).show();
+    @Override
+    public void onResume() {
+        super.onResume();
+        refreshDailyWords();
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        if (pronunciationHelper != null) {
+            pronunciationHelper.shutdown();
+        }
+    }
+
+    private void refreshDailyWords() {
+        List<Word> todayWords = repository.getTodayWords();
+        adapter.updateWords(todayWords);
+
+        int totalCount = todayWords.size();
+        int learnedCount = repository.getTodayLearnedCount();
+        int bookmarkedCount = repository.getBookmarkedCount();
+        int streakDays = repository.getStreakDays();
+
+        tvDailyDateBadge.setText(repository.getTodayDateString());
+        progressDaily.setMax(totalCount > 0 ? totalCount : 10);
+        progressDaily.setProgress(learnedCount);
+        tvHeroProgress.setText(getString(R.string.home_hero_progress_count, learnedCount, totalCount));
+        tvStreakValue.setText(getString(R.string.home_streak_days, streakDays));
+        tvSavedValue.setText(getString(R.string.home_saved_count, bookmarkedCount));
     }
 }
