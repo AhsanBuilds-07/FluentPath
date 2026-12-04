@@ -70,7 +70,7 @@
                 app:cornerRadius="16dp" />
         </LinearLayout>
 
-        <!-- Sample Quick-Try Chips -->
+        <!-- Quick-Try Chips -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -109,8 +109,9 @@
                 android:text="@string/sample_word_candid" />
         </com.google.android.material.chip.ChipGroup>
 
-        <!-- Notice Banner -->
+        <!-- Source / Status Banner -->
         <TextView
+            android:id="@+id/tvDictStatusBanner"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
@@ -119,13 +120,107 @@
             android:paddingTop="8dp"
             android:paddingEnd="14dp"
             android:paddingBottom="8dp"
-            android:text="@string/dict_sample_notice"
+            android:text="@string/dict_live_notice"
             android:textColor="@color/fluent_teal"
             android:textSize="12sp"
             android:textStyle="bold" />
 
+        <!-- Loading State -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/layoutDictLoading"
+            style="@style/Widget.FluentPath.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:visibility="gone"
+            tools:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="28dp">
+
+                <com.google.android.material.progressindicator.CircularProgressIndicator
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:indeterminate="true"
+                    app:indicatorColor="@color/fluent_teal" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/dict_loading_msg"
+                    android:textColor="@color/fluent_text_secondary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Empty / Error State -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/layoutDictError"
+            style="@style/Widget.FluentPath.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:visibility="gone"
+            tools:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="24dp">
+
+                <ImageView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_icon_circle_teal"
+                    android:contentDescription="@string/dict_not_found_title"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_dictionary"
+                    app:tint="@color/fluent_teal" />
+
+                <TextView
+                    android:id="@+id/tvDictErrorTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/dict_not_found_title"
+                    android:textColor="@color/fluent_navy"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvDictErrorBody"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center"
+                    android:textColor="@color/fluent_text_secondary"
+                    android:textSize="13sp"
+                    tools:text="Could not find this word." />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnDictRetry"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/dict_retry"
+                    android:textColor="@color/fluent_navy"
+                    app:cornerRadius="12dp"
+                    app:strokeColor="@color/fluent_teal" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <!-- Word Result Card -->
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardDictResult"
             style="@style/Widget.FluentPath.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -276,7 +371,7 @@
                     android:textSize="14sp"
                     tools:text="fragile, rigid, vulnerable" />
 
-                <!-- On-demand Translate Button -->
+                <!-- On-demand Translate Button (Hidden panel until clicked) -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnToggleTranslate"
                     style="@style/Widget.Material3.Button.OutlinedButton"
@@ -290,7 +385,7 @@
                     app:iconTint="@color/fluent_teal"
                     app:strokeColor="@color/fluent_teal" />
 
-                <!-- Hidden Until Requested Translation Info Panel -->
+                <!-- Hidden Until Requested Translation Panel -->
                 <LinearLayout
                     android:id="@+id/layoutTranslationPanel"
                     android:layout_width="match_parent"
@@ -305,19 +400,177 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/dict_translate_info_title"
+                        android:text="@string/dict_translate_choose_language"
                         android:textColor="@color/fluent_navy"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
+                    <HorizontalScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:scrollbars="none">
+
+                        <com.google.android.material.chip.ChipGroup
+                            android:id="@+id/chipGroupLanguages"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            app:selectionRequired="true"
+                            app:singleLine="true"
+                            app:singleSelection="true">
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipLangHi"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:checked="true"
+                                android:text="@string/lang_hi" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipLangGu"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/lang_gu" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipLangKn"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/lang_kn" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipLangMr"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/lang_mr" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipLangBn"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/lang_bn" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipLangTa"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/lang_ta" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipLangTe"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/lang_te" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipLangMl"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/lang_ml" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipLangPa"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/lang_pa" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipLangUr"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/lang_ur" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipLangOr"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/lang_or" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipLangAs"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/lang_as" />
+                        </com.google.android.material.chip.ChipGroup>
+                    </HorizontalScrollView>
+
+                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/progressTranslation"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:indeterminate="true"
+                        android:visibility="gone"
+                        app:indicatorColor="@color/fluent_teal" />
+
                     <TextView
+                        android:id="@+id/tvTranslatedLanguageHeader"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:textColor="@color/fluent_teal"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        tools:text="Hindi (हिन्दी)" />
+
+                    <TextView
+                        android:id="@+id/tvTranslatedWord"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textColor="@color/fluent_navy"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        tools:text="लचीला" />
+
+                    <TextView
+                        android:id="@+id/tvTranslatedMeaning"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:lineSpacingExtra="2dp"
-                        android:text="@string/dict_translate_info_body"
                         android:textColor="@color/fluent_text_secondary"
-                        android:textSize="12sp" />
+                        android:textSize="13sp"
+                        tools:text="Meaning: कठिनाइयों से जल्दी उबरने में सक्षम" />
+
+                    <LinearLayout
+                        android:id="@+id/layoutTranslationError"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:visibility="gone"
+                        tools:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/tvTranslationError"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:textColor="@color/fluent_navy"
+                            android:textSize="12sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnRetryTranslation"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/dict_retry"
+                            android:textColor="@color/fluent_teal" />
+                    </LinearLayout>
                 </LinearLayout>
 
             </LinearLayout>

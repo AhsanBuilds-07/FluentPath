@@ -58,13 +58,13 @@ This document tracks every phase of **FluentPath** (Java + XML + Material Design
 ---
 
 ## Phase 4: Smart Dictionary and Multilingual Translation
-**Status:** Not Started
+**Status:** Completed (Pending review & Git commit)
 
-- [ ] Add Retrofit dependencies (`retrofit`, `converter-gson`)
-- [ ] Integrate real English dictionary API
-- [ ] Display definitions, pronunciation, examples, synonyms, and antonyms
-- [ ] Add on-demand **Translate** button (hidden until clicked) for the 12 Indian languages
-- [ ] Handle loading, empty results, and network error states cleanly
+- [x] Add Retrofit dependencies (`retrofit`, `converter-gson`)
+- [x] Integrate real English dictionary API (`https://api.dictionaryapi.dev/`)
+- [x] Display definitions, pronunciation, examples, synonyms, and antonyms
+- [x] Add on-demand **Translate** button (hidden until clicked) for the 12 Indian languages
+- [x] Handle loading, empty results, and network error states cleanly (plus offline Room fallback)
 
 ---
 

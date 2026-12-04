@@ -170,3 +170,40 @@ A chronological record of project milestones, technical decisions, files changed
 ### Next Steps
 - Review and commit Phase 3 changes to GitHub.
 - Begin **Phase 4: Smart Dictionary and Multilingual Translation** upon approval.
+
+---
+
+## Phase 4: Smart Dictionary and Multilingual Translation
+
+**Date:** 2026-12-04  
+**Status:** Completed (Pending Git commit & Phase 5 approval)  
+**Suggested Commit:** `feat: implement Phase 4 Retrofit dictionary and 12-language translation`
+
+### What Was Implemented
+1. **Retrofit & Network Configuration (`3.0.0`):**
+   - Added `retrofit` and `converter-gson` in `gradle/libs.versions.toml` and `app/build.gradle`.
+   - Added `android.permission.INTERNET` to `AndroidManifest.xml`.
+2. **Remote API Layer (`com.ahsan.fluentpath.data.remote`):**
+   - Created `ApiClient.java` with 12-second OkHttp timeouts and singleton Retrofit services.
+   - Created `DictionaryApiService.java`, `DictionaryApiResponse.java`, and `DictionaryEntryMapper.java` for Free Dictionary API (`https://api.dictionaryapi.dev/api/v2/entries/en/{word}`).
+   - Created `TranslationApiService.java`, `TranslationApiResponse.java`, and `IndianLanguage.java` supporting all 12 Indian languages (Hindi, Gujarati, Kannada, Marathi, Bengali, Tamil, Telugu, Malayalam, Punjabi, Urdu, Odia, Assamese) via MyMemory (`https://api.mymemory.translated.net/get`).
+3. **Dictionary Repository & Smart Dictionary UI:**
+   - Created `DictionaryRepository.java` coordinating live Retrofit calls, automatic offline fallback to Room's saved words, and in-memory translation caching.
+   - Updated `fragment_dictionary.xml` and `DictionaryFragment.java` with loading indicator, word-not-found & connection-error cards with **Retry**, live English details first, and an on-demand 12-language translation panel that stays hidden until clicked.
+4. **Verification:**
+   - Added `DictionaryEntryMapperTest.java` (`testDebugUnitTest`).
+   - Verified `./gradlew assembleDebug testDebugUnitTest lintDebug` (`6 passed, 0 failed`) and live emulator lookup (`serendipity`) + Hindi/Gujarati on-demand translation on `emulator-5554`.
+
+### Important Technical Decisions
+- Kept `DictionaryEntryMapper` pure Java with no Android dependencies so API JSON-to-`Word` mapping is easily unit-tested on the JVM.
+- Kept the translation panel collapsed (`View.GONE`) whenever a new word loads so learners read simple English meanings before translating.
+- Normalized words to lowercase before requesting translations and cached results per `(word, languageCode)` to avoid redundant network requests.
+
+### What I Learned
+- How Retrofit interfaces (`@GET`, `@Path`, `@Query`) and Gson DTOs deserialize nested JSON arrays and objects into Java classes.
+- How `.enqueue()` runs HTTP requests asynchronously on a background thread and invokes callbacks safely on the main UI thread.
+- Why loading, empty/not-found (`404`), and network-failure states (with retry + offline fallback) make mobile apps feel reliable.
+
+### Next Steps
+- Review and commit Phase 4 changes to GitHub.
+- Begin **Phase 5: Quizzes, Revision and Progress Tracking** upon approval.

@@ -55,7 +55,7 @@ Dependencies are introduced **only when needed** by the active development phase
 | **Lists** | `RecyclerView` (`1.4.0`) | Configured (Phase 1) |
 | **Navigation** | `BottomNavigationView` + Java `FragmentManager` | Configured (Phase 1) |
 | **Local Database** | Room Database (`2.8.5`) | Configured (Phase 3) |
-| **API Integration** | Retrofit | Planned (Phase 4) |
+| **API Integration** | Retrofit (`3.0.0`) + Gson Converter | Configured (Phase 4) |
 | **Background Tasks** | WorkManager | Planned (Phase 6) |
 | **Local Preferences** | `SharedPreferences` (streak & migration flag) | Configured (Phase 2) |
 
@@ -87,7 +87,7 @@ Dependencies are introduced **only when needed** by the active development phase
 
 ## Project Structure
 
-### Current Structure (Phase 3)
+### Current Structure (Phase 4)
 
 ```text
 FluentPath/
@@ -96,7 +96,7 @@ FluentPath/
 │   ├── proguard-rules.pro                        # Release shrinking rules
 │   └── src/
 │       ├── main/
-│       │   ├── AndroidManifest.xml               # App metadata & MainActivity registration
+│       │   ├── AndroidManifest.xml               # App metadata, INTERNET permission & MainActivity
 │       │   ├── java/com/ahsan/fluentpath/
 │       │   │   ├── MainActivity.java             # BottomNavigationView + Fragment host
 │       │   │   ├── data/
@@ -105,8 +105,17 @@ FluentPath/
 │       │   │   │   │   ├── FluentPathDatabase.java # Room database singleton & executor
 │       │   │   │   │   ├── WordDao.java          # Room SQLite queries & updates
 │       │   │   │   │   └── WordEntity.java       # Room word entity with learning flags
+│       │   │   │   ├── remote/
+│       │   │   │   │   ├── ApiClient.java        # Retrofit singleton instances
+│       │   │   │   │   ├── DictionaryApiResponse.java # Free Dictionary API DTOs
+│       │   │   │   │   ├── DictionaryApiService.java  # Retrofit dictionary endpoint
+│       │   │   │   │   ├── DictionaryEntryMapper.java # Maps API DTOs to Word model
+│       │   │   │   │   ├── IndianLanguage.java   # 12 supported Indian languages
+│       │   │   │   │   ├── TranslationApiResponse.java # MyMemory translation DTO
+│       │   │   │   │   └── TranslationApiService.java  # Retrofit translation endpoint
 │       │   │   │   ├── DailyVocabularyRepository.java # Room + streak persistence coordinator
 │       │   │   │   ├── DailyWordSelector.java    # Non-repeating 10-word daily selector
+│       │   │   │   ├── DictionaryRepository.java # Live API + offline fallback + translation cache
 │       │   │   │   └── VocabularyBank.java       # 30 curated intermediate everyday words
 │       │   │   ├── model/
 │       │   │   │   └── Word.java                 # Core Word data model with status flags
@@ -146,6 +155,7 @@ FluentPath/
 │       │       └── xml/                          # Android backup & data extraction rules
 │       ├── test/java/com/ahsan/fluentpath/
 │       │   ├── DailyWordSelectorTest.java        # Unit tests for daily selection & cycle reset
+│       │   ├── DictionaryEntryMapperTest.java    # Unit tests for API DTO mapping & 12 languages
 │       │   └── ExampleUnitTest.java              # Local JVM unit test
 │       └── androidTest/java/com/ahsan/fluentpath/
 │           ├── ExampleInstrumentedTest.java      # On-device instrumentation test
@@ -172,7 +182,7 @@ See [PROJECT_ROADMAP.md](PROJECT_ROADMAP.md) for detailed phase tasks and curren
 - **Phase 1:** Professional UI design and navigation *(Completed)*
 - **Phase 2:** Daily vocabulary functionality *(Completed)*
 - **Phase 3:** Room database and vocabulary history *(Completed)*
-- **Phase 4:** Smart dictionary and multilingual translation
+- **Phase 4:** Smart dictionary and multilingual translation *(Completed)*
 - **Phase 5:** Quizzes, revision and progress tracking
 - **Phase 6:** Daily reminders and notifications
 - **Phase 7:** AI English tutor
