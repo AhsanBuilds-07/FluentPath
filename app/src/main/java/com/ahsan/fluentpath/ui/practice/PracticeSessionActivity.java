@@ -20,6 +20,8 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.ahsan.fluentpath.R;
 import com.ahsan.fluentpath.data.DailyVocabularyRepository;
+import com.ahsan.fluentpath.game.GameProgressManager;
+import com.ahsan.fluentpath.game.LevelUpDialogHelper;
 import com.ahsan.fluentpath.model.Word;
 import com.ahsan.fluentpath.practice.MatchRound;
 import com.ahsan.fluentpath.practice.PracticeMode;
@@ -28,6 +30,7 @@ import com.ahsan.fluentpath.practice.PracticeSource;
 import com.ahsan.fluentpath.practice.QuizGenerator;
 import com.ahsan.fluentpath.practice.QuizQuestion;
 import com.ahsan.fluentpath.util.PronunciationHelper;
+import com.ahsan.fluentpath.util.UiAnimations;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.chip.Chip;
@@ -42,7 +45,7 @@ import java.util.Random;
 
 /**
  * Interactive practice session hosting MCQ, Guess the Meaning, Fill in the Blanks,
- * Flashcards, Word Matching, Sentence Building, Quick Mix, and session result summaries.
+ * 3D-flip Flashcards, Word Matching, Sentence Building, Quick Mix, combo streaks, and XP rewards.
  */
 public class PracticeSessionActivity extends AppCompatActivity {
 
@@ -55,6 +58,7 @@ public class PracticeSessionActivity extends AppCompatActivity {
 
     private DailyVocabularyRepository repository;
     private PracticeProgressStore progressStore;
+    private GameProgressManager gameProgressManager;
     private PronunciationHelper pronunciationHelper;
 
     private PracticeMode mode = PracticeMode.QUICK_MIX;
@@ -64,6 +68,8 @@ public class PracticeSessionActivity extends AppCompatActivity {
     private TextView tvSessionModeTitle;
     private TextView tvSessionProgress;
     private TextView tvSessionScore;
+    private TextView tvSessionCombo;
+    private TextView tvSessionXpLive;
     private LinearProgressIndicator progressSession;
 
     private ViewStub stubChoiceQuiz;
@@ -140,6 +146,8 @@ public class PracticeSessionActivity extends AppCompatActivity {
 
     private int currentIndex = 0;
     private int score = 0;
+    private int currentCombo = 0;
+    private int sessionEarnedXp = 0;
     private boolean questionAnswered = false;
 
     // Flashcard state
@@ -181,11 +189,14 @@ public class PracticeSessionActivity extends AppCompatActivity {
 
         repository = new DailyVocabularyRepository(this);
         progressStore = new PracticeProgressStore(this);
+        gameProgressManager = new GameProgressManager(this);
         pronunciationHelper = new PronunciationHelper(this);
 
         tvSessionModeTitle = findViewById(R.id.tvSessionModeTitle);
         tvSessionProgress = findViewById(R.id.tvSessionProgress);
         tvSessionScore = findViewById(R.id.tvSessionScore);
+        tvSessionCombo = findViewById(R.id.tvSessionCombo);
+        tvSessionXpLive = findViewById(R.id.tvSessionXpLive);
         progressSession = findViewById(R.id.progressSession);
 
         stubChoiceQuiz = findViewById(R.id.stubChoiceQuiz);
@@ -236,12 +247,15 @@ public class PracticeSessionActivity extends AppCompatActivity {
         uiHandler.removeCallbacksAndMessages(null);
         currentIndex = 0;
         score = 0;
+        currentCombo = 0;
+        sessionEarnedXp = 0;
         questionAnswered = false;
         flashcardsReviewed = 0;
         flashcardProgressRecorded = false;
         matchMistakes = 0;
         totalMatchPairs = 0;
         matchLocked = false;
+        updateComboAndXpUi();
         hideAllPanels();
 
         Random random = new Random();
@@ -393,18 +407,29 @@ public class PracticeSessionActivity extends AppCompatActivity {
 
         int correctIndex = question.getCorrectOptionIndex();
         boolean isCorrect = selectedIndex == correctIndex;
+        int awardedHere = 0;
         if (isCorrect) {
             score++;
+            currentCombo++;
+            awardedHere = GameProgressManager.XP_CORRECT_ANSWER + (currentCombo >= 2 ? 5 : 0);
+            sessionEarnedXp += awardedHere;
             tvSessionScore.setText(getString(R.string.practice_session_score, score));
+        } else {
+            currentCombo = 0;
         }
+        updateComboAndXpUi();
 
         for (int i = 0; i < optionButtons.length; i++) {
             MaterialButton button = optionButtons[i];
             button.setEnabled(false);
             if (i == correctIndex) {
                 styleButtonCorrect(button);
+                if (isCorrect) {
+                    UiAnimations.pulsePop(button);
+                }
             } else if (i == selectedIndex) {
                 styleButtonWrong(button);
+                UiAnimations.shakeError(button);
             }
         }
 
@@ -414,7 +439,12 @@ public class PracticeSessionActivity extends AppCompatActivity {
                     ContextCompat.getColor(this, R.color.fluent_teal_soft)
             );
             tvChoiceFeedback.setTextColor(ContextCompat.getColor(this, R.color.fluent_navy));
-            tvChoiceFeedback.setText(R.string.practice_feedback_correct);
+            if (currentCombo >= 2) {
+                tvChoiceFeedback.setText(getString(R.string.practice_feedback_combo, currentCombo, awardedHere));
+            } else {
+                tvChoiceFeedback.setText(R.string.practice_feedback_correct);
+            }
+            UiAnimations.pulsePop(cardChoiceFeedback);
         } else {
             cardChoiceFeedback.setCardBackgroundColor(
                     ContextCompat.getColor(this, R.color.fluent_error_soft)
@@ -422,6 +452,7 @@ public class PracticeSessionActivity extends AppCompatActivity {
             tvChoiceFeedback.setTextColor(ContextCompat.getColor(this, R.color.fluent_error_text));
             String correctAnswer = question.getOptions().get(correctIndex);
             tvChoiceFeedback.setText(getString(R.string.practice_feedback_wrong, correctAnswer));
+            UiAnimations.shakeError(cardChoiceFeedback);
         }
 
         btnChoiceNext.setVisibility(View.VISIBLE);
@@ -490,13 +521,15 @@ public class PracticeSessionActivity extends AppCompatActivity {
         btnFlashcardSpeak.setOnClickListener(v -> speakWord(word.getWord()));
         View.OnClickListener flipListener = v -> {
             isCardFlipped = !isCardFlipped;
-            applyFlashcardSide();
+            UiAnimations.flipCard(cardFlashcard, this::applyFlashcardSide);
         };
         cardFlashcard.setOnClickListener(flipListener);
         btnFlashcardFlip.setOnClickListener(flipListener);
 
         btnFlashcardReview.setOnClickListener(v -> {
             flashcardsReviewed++;
+            currentCombo = 0;
+            updateComboAndXpUi();
             repository.setWordDifficult(word.getId(), true, null);
             currentIndex++;
             showCurrentFlashcard();
@@ -505,6 +538,9 @@ public class PracticeSessionActivity extends AppCompatActivity {
         btnFlashcardGotIt.setOnClickListener(v -> {
             flashcardsReviewed++;
             score++;
+            currentCombo++;
+            sessionEarnedXp += GameProgressManager.XP_FLASHCARD_REVIEW;
+            updateComboAndXpUi();
             repository.setWordLearned(word.getId(), true, null);
             currentIndex++;
             showCurrentFlashcard();
@@ -642,10 +678,13 @@ public class PracticeSessionActivity extends AppCompatActivity {
             rightMatched[rightIdx] = true;
             roundMatchedCount++;
 
+            currentCombo++;
+            sessionEarnedXp += GameProgressManager.XP_CORRECT_ANSWER;
             if (!pairHadMistake[leftIdx]) {
                 score++;
                 tvSessionScore.setText(getString(R.string.practice_session_score, score));
             }
+            updateComboAndXpUi();
 
             MaterialButton leftBtn = matchLeftButtons[leftIdx];
             MaterialButton rightBtn = matchRightButtons[rightIdx];
@@ -653,6 +692,8 @@ public class PracticeSessionActivity extends AppCompatActivity {
             rightBtn.setEnabled(false);
             styleButtonCorrect(leftBtn);
             styleButtonCorrect(rightBtn);
+            UiAnimations.pulsePop(leftBtn);
+            UiAnimations.pulsePop(rightBtn);
 
             selectedLeftIndex = -1;
             selectedRightIndex = -1;
@@ -668,12 +709,16 @@ public class PracticeSessionActivity extends AppCompatActivity {
         } else {
             pairHadMistake[leftIdx] = true;
             matchMistakes++;
+            currentCombo = 0;
+            updateComboAndXpUi();
             tvMatchMistakes.setText(getString(R.string.match_mistakes, matchMistakes));
 
             MaterialButton leftBtn = matchLeftButtons[leftIdx];
             MaterialButton rightBtn = matchRightButtons[rightIdx];
             styleButtonWrong(leftBtn);
             styleButtonWrong(rightBtn);
+            UiAnimations.shakeError(leftBtn);
+            UiAnimations.shakeError(rightBtn);
             matchLocked = true;
             selectedLeftIndex = -1;
             selectedRightIndex = -1;
@@ -854,8 +899,13 @@ public class PracticeSessionActivity extends AppCompatActivity {
         boolean isCorrect = builtTokens.equals(question.getExpectedTokens());
         if (isCorrect) {
             score++;
+            currentCombo++;
+            sessionEarnedXp += GameProgressManager.XP_LEARN_WORD;
             tvSessionScore.setText(getString(R.string.practice_session_score, score));
+        } else {
+            currentCombo = 0;
         }
+        updateComboAndXpUi();
 
         btnSentenceCheck.setVisibility(View.GONE);
         btnSentenceClear.setEnabled(false);
@@ -871,6 +921,7 @@ public class PracticeSessionActivity extends AppCompatActivity {
             );
             tvSentenceFeedback.setTextColor(ContextCompat.getColor(this, R.color.fluent_navy));
             tvSentenceFeedback.setText(R.string.sentence_feedback_correct);
+            UiAnimations.pulsePop(cardSentenceFeedback);
         } else {
             cardSentenceFeedback.setCardBackgroundColor(
                     ContextCompat.getColor(this, R.color.fluent_error_soft)
@@ -878,6 +929,7 @@ public class PracticeSessionActivity extends AppCompatActivity {
             tvSentenceFeedback.setTextColor(ContextCompat.getColor(this, R.color.fluent_error_text));
             String fullSentence = TextUtils.join(" ", question.getExpectedTokens());
             tvSentenceFeedback.setText(getString(R.string.sentence_feedback_wrong, fullSentence));
+            UiAnimations.shakeError(cardSentenceFeedback);
         }
 
         btnSentenceNext.setVisibility(View.VISIBLE);
@@ -940,6 +992,11 @@ public class PracticeSessionActivity extends AppCompatActivity {
         hideAllPanels();
         layoutSessionSummary.setVisibility(View.VISIBLE);
 
+        if (finalScore > 0 || flashcardsReviewed > 0) {
+            sessionEarnedXp += GameProgressManager.XP_SESSION_BONUS;
+        }
+        updateComboAndXpUi();
+
         progressSession.setProgressCompat(100, true);
         tvSessionProgress.setText(getString(R.string.practice_session_progress, totalItems, totalItems));
         tvSessionScore.setText(getString(R.string.practice_session_score, finalScore));
@@ -949,17 +1006,39 @@ public class PracticeSessionActivity extends AppCompatActivity {
         tvSummaryAccuracy.setText(getString(R.string.practice_stat_percent, accuracy));
 
         if (isFlashcardMode) {
-            tvSummarySubtitle.setText(getString(R.string.summary_subtitle_flashcards, flashcardsReviewed));
+            tvSummarySubtitle.setText(getString(
+                    R.string.summary_subtitle_flashcards, flashcardsReviewed, sessionEarnedXp
+            ));
         } else {
-            tvSummarySubtitle.setText(R.string.summary_subtitle_quiz);
+            tvSummarySubtitle.setText(getString(R.string.summary_subtitle_quiz, sessionEarnedXp));
             progressStore.recordQuizResult(finalScore, totalItems);
         }
+
+        GameProgressManager.XpAwardResult xpResult =
+                gameProgressManager.recordPracticeSessionCompleted(sessionEarnedXp);
+        UiAnimations.animateCardEntrance(layoutSessionSummary, 0);
+        LevelUpDialogHelper.showIfLeveledUp(this, xpResult);
 
         repository.recordPracticeActivity(streakDays -> {
             if (!isFinishing() && !isDestroyed() && tvSummaryStreak != null) {
                 tvSummaryStreak.setText(getString(R.string.home_streak_days, streakDays));
             }
         });
+    }
+
+    private void updateComboAndXpUi() {
+        if (tvSessionXpLive != null) {
+            tvSessionXpLive.setText(getString(R.string.quest_reward_xp, sessionEarnedXp));
+        }
+        if (tvSessionCombo != null) {
+            if (currentCombo >= 2) {
+                tvSessionCombo.setVisibility(View.VISIBLE);
+                tvSessionCombo.setText(getString(R.string.practice_session_combo, currentCombo));
+                UiAnimations.pulsePop(tvSessionCombo);
+            } else {
+                tvSessionCombo.setVisibility(View.INVISIBLE);
+            }
+        }
     }
 
     private void speakWord(String text) {

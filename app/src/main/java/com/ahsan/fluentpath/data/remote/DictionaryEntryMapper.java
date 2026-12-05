@@ -9,7 +9,8 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Pure Java mapper that converts Free Dictionary API DTOs into FluentPath's Word model.
+ * Pure Java mapper that converts Free Dictionary API DTOs into FluentPath's Word model,
+ * guaranteeing a clear real-life example sentence for every A–Z lookup.
  */
 public final class DictionaryEntryMapper {
 
@@ -78,6 +79,9 @@ public final class DictionaryEntryMapper {
         if (isBlank(partOfSpeech)) {
             partOfSpeech = "Word";
         }
+        if (isBlank(example)) {
+            example = buildRealLifeFallbackExample(displayWord, partOfSpeech);
+        }
 
         String synonymsText = synonyms.isEmpty() ? "None listed" : joinWithComma(synonyms);
         String antonymsText = antonyms.isEmpty() ? "None listed" : joinWithComma(antonyms);
@@ -93,6 +97,21 @@ public final class DictionaryEntryMapper {
                 antonymsText,
                 ""
         );
+    }
+
+    public static String buildRealLifeFallbackExample(String displayWord, String partOfSpeech) {
+        String lowerWord = displayWord == null ? "word" : displayWord.trim().toLowerCase(Locale.ROOT);
+        String pos = partOfSpeech == null ? "" : partOfSpeech.trim().toLowerCase(Locale.ROOT);
+        if (pos.contains("verb")) {
+            return "We learned how to " + lowerWord + " naturally during today's conversation practice.";
+        } else if (pos.contains("adjective")) {
+            return "Using a " + lowerWord + " expression helped make her everyday explanation much clearer.";
+        } else if (pos.contains("adverb")) {
+            return "He spoke " + lowerWord + " so everyone in the room could follow the story easily.";
+        } else if (pos.contains("noun")) {
+            return "In daily life, seeing a " + lowerWord + " helps you remember what the word means.";
+        }
+        return "Try using the word \"" + lowerWord + "\" in a short real-life sentence today.";
     }
 
     private static String extractPronunciation(List<DictionaryApiResponse.EntryDto> entries) {

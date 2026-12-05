@@ -23,8 +23,8 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Coordinates live English dictionary lookups, offline Room fallback,
- * and on-demand translations into 12 Indian languages via Retrofit.
+ * Coordinates live A–Z English dictionary lookups, offline Room fallback,
+ * My Words vault saving, and on-demand inline translations (word + meaning + real-life example).
  */
 public class DictionaryRepository {
 
@@ -38,15 +38,18 @@ public class DictionaryRepository {
         private final IndianLanguage language;
         private final String translatedWord;
         private final String translatedMeaning;
+        private final String translatedExample;
 
         public TranslationResult(
                 IndianLanguage language,
                 String translatedWord,
-                String translatedMeaning
+                String translatedMeaning,
+                String translatedExample
         ) {
             this.language = language;
             this.translatedWord = translatedWord;
             this.translatedMeaning = translatedMeaning;
+            this.translatedExample = translatedExample;
         }
 
         public IndianLanguage getLanguage() {
@@ -59,6 +62,10 @@ public class DictionaryRepository {
 
         public String getTranslatedMeaning() {
             return translatedMeaning;
+        }
+
+        public String getTranslatedExample() {
+            return translatedExample;
         }
     }
 
@@ -81,11 +88,22 @@ public class DictionaryRepository {
     public void loadInitialWord(DailyVocabularyRepository.Callback<Word> callback) {
         localRepository.loadAllDictionaryWords(words -> {
             if (words != null && !words.isEmpty()) {
+                // Prefer "Kite" or first entry for an inviting everyday example
+                for (Word w : words) {
+                    if ("Kite".equalsIgnoreCase(w.getWord())) {
+                        callback.onResult(w);
+                        return;
+                    }
+                }
                 callback.onResult(words.get(0));
             } else {
                 callback.onResult(null);
             }
         });
+    }
+
+    public void toggleBookmarkForWord(Word word, DailyVocabularyRepository.Callback<Word> callback) {
+        localRepository.saveSearchedWordAndToggleBookmark(word, callback);
     }
 
     public void lookupWord(String rawQuery, LookupCallback callback) {
@@ -104,7 +122,7 @@ public class DictionaryRepository {
                 if (response.isSuccessful() && response.body() != null) {
                     Word mapped = DictionaryEntryMapper.toWord(response.body());
                     if (mapped != null) {
-                        callback.onSuccess(mapped, false);
+                        mergeLocalBookmarkStatus(mapped, merged -> callback.onSuccess(merged, false));
                         return;
                     }
                 }
@@ -126,9 +144,35 @@ public class DictionaryRepository {
         });
     }
 
+    private void mergeLocalBookmarkStatus(Word apiWord, DailyVocabularyRepository.Callback<Word> callback) {
+        localRepository.findDictionaryWord(apiWord.getWord(), local -> {
+            Word resultWord = apiWord;
+            if (local != null) {
+                if (!isBlank(local.getCommonPhrases())) {
+                    resultWord = new Word(
+                            apiWord.getId(),
+                            apiWord.getWord(),
+                            apiWord.getPronunciation(),
+                            apiWord.getPartOfSpeech(),
+                            apiWord.getMeaning(),
+                            apiWord.getExample(),
+                            apiWord.getSynonyms(),
+                            apiWord.getAntonyms(),
+                            local.getCommonPhrases()
+                    );
+                }
+                resultWord.setBookmarked(local.isBookmarked());
+                resultWord.setLearned(local.isLearned());
+                resultWord.setDifficult(local.isDifficult());
+            }
+            callback.onResult(resultWord);
+        });
+    }
+
     public void translateOnDemand(
             String word,
             String meaning,
+            String example,
             IndianLanguage language,
             TranslationCallback callback
     ) {
@@ -160,14 +204,15 @@ public class DictionaryRepository {
                 }
 
                 String translatedWord = response.body().responseData.translatedText.trim();
-                if (isBlank(meaning)) {
-                    TranslationResult result = new TranslationResult(language, translatedWord, "");
-                    translationCache.put(cacheKey, result);
-                    callback.onSuccess(result);
-                    return;
-                }
-
-                translateMeaning(meaning.trim(), language, langPair, cacheKey, translatedWord, callback);
+                translateMeaningThenExample(
+                        meaning == null ? "" : meaning.trim(),
+                        example == null ? "" : example.trim(),
+                        language,
+                        langPair,
+                        cacheKey,
+                        translatedWord,
+                        callback
+                );
             }
 
             @Override
@@ -177,14 +222,20 @@ public class DictionaryRepository {
         });
     }
 
-    private void translateMeaning(
+    private void translateMeaningThenExample(
             String meaning,
+            String example,
             IndianLanguage language,
             String langPair,
             String cacheKey,
             String translatedWord,
             TranslationCallback callback
     ) {
+        if (isBlank(meaning)) {
+            translateExampleStep("", example, language, langPair, cacheKey, translatedWord, callback);
+            return;
+        }
+
         translationService.translateText(meaning, langPair).enqueue(new Callback<>() {
             @Override
             public void onResponse(
@@ -198,16 +249,59 @@ public class DictionaryRepository {
                         && !isBlank(response.body().responseData.translatedText)) {
                     translatedMeaning = response.body().responseData.translatedText.trim();
                 }
+                translateExampleStep(
+                        translatedMeaning, example, language, langPair, cacheKey, translatedWord, callback
+                );
+            }
 
-                TranslationResult result = new TranslationResult(language, translatedWord, translatedMeaning);
+            @Override
+            public void onFailure(@NonNull Call<TranslationApiResponse> call, @NonNull Throwable t) {
+                translateExampleStep("", example, language, langPair, cacheKey, translatedWord, callback);
+            }
+        });
+    }
+
+    private void translateExampleStep(
+            String translatedMeaning,
+            String example,
+            IndianLanguage language,
+            String langPair,
+            String cacheKey,
+            String translatedWord,
+            TranslationCallback callback
+    ) {
+        if (isBlank(example)) {
+            TranslationResult result = new TranslationResult(language, translatedWord, translatedMeaning, "");
+            translationCache.put(cacheKey, result);
+            callback.onSuccess(result);
+            return;
+        }
+
+        translationService.translateText(example, langPair).enqueue(new Callback<>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<TranslationApiResponse> call,
+                    @NonNull Response<TranslationApiResponse> response
+            ) {
+                String translatedExample = "";
+                if (response.isSuccessful()
+                        && response.body() != null
+                        && response.body().responseData != null
+                        && !isBlank(response.body().responseData.translatedText)) {
+                    translatedExample = response.body().responseData.translatedText.trim();
+                }
+                TranslationResult result = new TranslationResult(
+                        language, translatedWord, translatedMeaning, translatedExample
+                );
                 translationCache.put(cacheKey, result);
                 callback.onSuccess(result);
             }
 
             @Override
             public void onFailure(@NonNull Call<TranslationApiResponse> call, @NonNull Throwable t) {
-                // Still show the translated word even if meaning request failed
-                TranslationResult result = new TranslationResult(language, translatedWord, "");
+                TranslationResult result = new TranslationResult(
+                        language, translatedWord, translatedMeaning, ""
+                );
                 translationCache.put(cacheKey, result);
                 callback.onSuccess(result);
             }

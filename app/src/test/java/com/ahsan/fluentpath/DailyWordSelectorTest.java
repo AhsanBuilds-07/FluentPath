@@ -17,9 +17,9 @@ import java.util.Set;
 public class DailyWordSelectorTest {
 
     @Test
-    public void vocabularyBank_hasAtLeastThirtyUniqueWords() {
+    public void vocabularyBank_hasAtLeast120UniqueWords() {
         List<Word> allWords = VocabularyBank.getAllWords();
-        assertTrue(allWords.size() >= 30);
+        assertTrue(allWords.size() >= 120);
 
         Set<String> uniqueIds = new HashSet<>();
         for (Word word : allWords) {
@@ -28,28 +28,21 @@ public class DailyWordSelectorTest {
     }
 
     @Test
-    public void selectNextDailySet_picksTenNonRepeatingWordsAcrossThreeDays() {
+    public void selectNextDailySet_picksTenNonRepeatingWordsAcrossTwelveDays() {
         List<Word> allWords = VocabularyBank.getAllWords();
-
-        DailyWordSelector.SelectionResult day1 = DailyWordSelector.selectNextDailySet(
-                allWords, new HashSet<>(), DailyWordSelector.DAILY_WORD_COUNT);
-        assertEquals(10, day1.getSelectedIds().size());
-
-        DailyWordSelector.SelectionResult day2 = DailyWordSelector.selectNextDailySet(
-                allWords, day1.getUpdatedUsedIds(), DailyWordSelector.DAILY_WORD_COUNT);
-        assertEquals(10, day2.getSelectedIds().size());
-
-        DailyWordSelector.SelectionResult day3 = DailyWordSelector.selectNextDailySet(
-                allWords, day2.getUpdatedUsedIds(), DailyWordSelector.DAILY_WORD_COUNT);
-        assertEquals(10, day3.getSelectedIds().size());
-
+        Set<String> used = new HashSet<>();
         Set<String> combined = new HashSet<>();
-        combined.addAll(day1.getSelectedIds());
-        combined.addAll(day2.getSelectedIds());
-        combined.addAll(day3.getSelectedIds());
 
-        // 3 days x 10 words = 30 unique words with zero repeats
-        assertEquals(30, combined.size());
+        for (int day = 0; day < 12; day++) {
+            DailyWordSelector.SelectionResult res = DailyWordSelector.selectNextDailySet(
+                    allWords, used, DailyWordSelector.DAILY_WORD_COUNT);
+            assertEquals(10, res.getSelectedIds().size());
+            used = res.getUpdatedUsedIds();
+            combined.addAll(res.getSelectedIds());
+        }
+
+        // 12 days x 10 words = 120 unique words with zero repeats
+        assertEquals(120, combined.size());
     }
 
     @Test

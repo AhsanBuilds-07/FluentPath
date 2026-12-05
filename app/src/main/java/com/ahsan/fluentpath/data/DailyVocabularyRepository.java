@@ -250,6 +250,31 @@ public class DailyVocabularyRepository {
         });
     }
 
+    public void saveSearchedWordAndToggleBookmark(Word word, Callback<Word> callback) {
+        executor.execute(() -> {
+            if (word == null) {
+                postResult(callback, null);
+                return;
+            }
+            ensureInitializedSync();
+            WordEntity existing = wordDao.getWordByExactName(word.getWord());
+            if (existing != null) {
+                boolean next = !existing.isBookmarked();
+                wordDao.updateBookmarked(existing.getId(), next);
+                Word updated = existing.toWord();
+                updated.setBookmarked(next);
+                postResult(callback, updated);
+            } else {
+                Word toSave = word.copy();
+                toSave.setBookmarked(true);
+                List<WordEntity> list = new ArrayList<>();
+                list.add(WordEntity.fromWord(toSave, false));
+                wordDao.insertWords(list);
+                postResult(callback, toSave);
+            }
+        });
+    }
+
     public void setWordLearned(String wordId, boolean learned, Callback<Void> callback) {
         executor.execute(() -> {
             ensureInitializedSync();

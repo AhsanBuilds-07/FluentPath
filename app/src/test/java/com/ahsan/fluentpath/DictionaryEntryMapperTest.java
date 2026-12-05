@@ -52,7 +52,26 @@ public class DictionaryEntryMapperTest {
     }
 
     @Test
-    public void returnsNullForEmptyEntriesAndCoversAll12IndianLanguages() {
+    public void generatesRealLifeExampleWhenApiOmitsExampleAndCovers12Languages() {
+        DictionaryApiResponse.DefinitionDto defDto = new DictionaryApiResponse.DefinitionDto();
+        defDto.definition = "A toy frame flown in the wind at the end of a string.";
+        defDto.example = null;
+
+        DictionaryApiResponse.MeaningDto meaningDto = new DictionaryApiResponse.MeaningDto();
+        meaningDto.partOfSpeech = "noun";
+        meaningDto.definitions = Collections.singletonList(defDto);
+
+        DictionaryApiResponse.EntryDto entry = new DictionaryApiResponse.EntryDto();
+        entry.word = "kite";
+        entry.meanings = Collections.singletonList(meaningDto);
+
+        Word result = DictionaryEntryMapper.toWord(Collections.singletonList(entry));
+        assertNotNull(result);
+        assertEquals("Kite", result.getWord());
+        assertEquals(
+                "In daily life, seeing a kite helps you remember what the word means.",
+                result.getExample()
+        );
         assertNull(DictionaryEntryMapper.toWord(Collections.emptyList()));
         assertEquals(12, IndianLanguage.getAll().size());
     }

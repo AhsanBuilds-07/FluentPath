@@ -279,3 +279,48 @@ A chronological record of project milestones, technical decisions, files changed
 ### Next Steps
 - Review, test on your phone/emulator, and commit Phase 5 & Phase 6 changes to GitHub.
 - Begin **Phase 7: AI English Tutor** upon approval.
+
+---
+
+## Market-Ready Product Upgrade: Gamification, A–Z Inline Translation & Guide Bot
+
+**Date:** 2026-12-05  
+**Status:** Completed & Verified (Pending Git commit & Phase 7 approval)  
+**Suggested Commit:** `feat: add gamified XP progression, A-Z inline translation, animations, and interactive guide bot`
+
+### What Was Implemented
+1. **120-Word Non-Repeating Daily Vocabulary Expansion (`VocabularyBank.java`):**
+   - Expanded `VocabularyBank` from 30 (`w01`–`w30`) to **120 curated A–Z intermediate words** (`w01`–`w120`, including `Kite`, `Lantern`, `Serendipity`, etc.) so learners get 10 brand-new words every day for 12 days before cycling.
+   - Room seeds new rows safely with `OnConflictStrategy.IGNORE` so existing user progress is preserved.
+2. **A–Z Smart Dictionary, Real-Life Example Guarantee & Inline Translation:**
+   - Added `buildRealLifeFallbackExample(...)` in `DictionaryEntryMapper.java` so every searched A–Z word always includes a practical real-life sentence even when the API omits one.
+   - Upgraded `DictionaryRepository.java` (`TranslationResult` now translates the word, meaning, AND real-life example via MyMemory API) and added `saveSearchedWordAndToggleBookmark(...)` in `DailyVocabularyRepository.java` so any searched word can be saved directly to **My Words**.
+   - Updated `fragment_dictionary.xml` and `DictionaryFragment.java` with A–Z quick chips (`Kite`, `Resilient`, `Serendipity`, `Meticulous`, `Candid`), bookmark button, floating `+5 XP!` toast, and inline translation labels right next to `tvDictWord`, below `tvDictMeaning`, and below `tvDictExample`.
+3. **Gamified Progression, Quests & Level-Up Celebration (`com.ahsan.fluentpath.game`):**
+   - Created `GameProgressManager.java` tracking XP (`+15` learn word, `+5` dictionary search, `+10` quiz answer + combo bonus, `+5` flashcard, `+25` session bonus), Levels (`100 + (lvl - 1) * 50`), Ranks (*Word Explorer* to *Word Grandmaster*), and 3 Daily Quests.
+   - Created `LevelUpDialogHelper.java` + `dialog_level_up.xml` for celebratory level-up popups.
+   - Upgraded `HomeFragment` (`fragment_home.xml`) and `PracticeFragment` (`fragment_practice.xml` → **Game Arena**) with Level pills, XP bars, Daily Quests card, XP reward badges, and combo multipliers in `PracticeSessionActivity.java`.
+4. **Animations (`UiAnimations.java`) & Drawables:**
+   - Created `UiAnimations.java` for staggered card entrances, `pulsePop`, `shakeError`, smooth progress bar fills, 3D Y-rotation flashcard flips, and floating XP popups.
+   - Added `ic_trophy.xml`, `ic_bolt.xml`, `ic_play_circle.xml`, and `ic_smart_toy.xml`.
+5. **Interactive First-Launch App Guide Bot (`com.ahsan.fluentpath.ui.tutorial`):**
+   - Created `AppTutorialDialogFragment.java` and `dialog_app_tutorial.xml` with 5 auto-advancing animated preview steps (Play/Pause, Prev/Next/Skip) plus quick-ask Guide Bot buttons (`New words every day?`, `Search A–Z words?`, `How do Levels work?`). Auto-shows once on first launch and stays replayable via **App Guide** on Home.
+6. **Verification:**
+   - Added `GameProgressTest.java` and updated `QuizGeneratorTest.java` (120-word blank masking check).
+   - `./gradlew assembleDebug testDebugUnitTest lintDebug`: **16 passed, 0 failed**, 0 lint errors, 0 Kotlin files.
+   - Verified live on `Medium_Phone_API_37.0` emulator: first-launch Guide Bot auto-advance & interactive chips, `Kite` inline Hindi translation (word, meaning, example) + bookmarking, `courage` live A–Z API search, `3D Flip Flashcards` session completion (`+30 XP`), and Home HUD XP/Daily Quest updates (`60 XP Total`, `1 / 3 Done`).
+
+### Files Created or Updated
+- `app/src/main/java/com/ahsan/fluentpath/game/GameProgressManager.java`, `LevelUpDialogHelper.java`
+- `app/src/main/java/com/ahsan/fluentpath/ui/tutorial/AppTutorialDialogFragment.java`
+- `app/src/main/java/com/ahsan/fluentpath/util/UiAnimations.java`
+- `app/src/main/java/com/ahsan/fluentpath/data/VocabularyBank.java`, `DailyVocabularyRepository.java`, `DictionaryRepository.java`, `remote/DictionaryEntryMapper.java`
+- `app/src/main/java/com/ahsan/fluentpath/ui/home/HomeFragment.java`, `dictionary/DictionaryFragment.java`, `detail/WordDetailBottomSheet.java`, `practice/PracticeFragment.java`, `practice/PracticeSessionActivity.java`
+- `app/src/main/res/layout/dialog_app_tutorial.xml`, `dialog_level_up.xml`, `fragment_home.xml`, `fragment_dictionary.xml`, `fragment_practice.xml`, `activity_practice_session.xml`
+- `app/src/main/res/drawable/ic_trophy.xml`, `ic_bolt.xml`, `ic_play_circle.xml`, `ic_smart_toy.xml`
+- `app/src/main/res/values/strings.xml`
+- `app/src/test/java/com/ahsan/fluentpath/GameProgressTest.java`
+
+### Next Steps
+- Review, test on your phone, and commit the market-ready product upgrade to GitHub.
+- Begin **Phase 7: AI English Tutor** upon approval.

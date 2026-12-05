@@ -87,6 +87,18 @@ This document tracks every phase of **FluentPath** (Java + XML + Material Design
 
 ---
 
+## Market-Ready Product Upgrade (Post-Phase 6 Polish)
+**Status:** Completed & Verified (Pending review & Git commit)
+
+- [x] Expand `VocabularyBank` to **120 curated A–Z everyday words** (12 days of non-repeating daily words before cycle reset)
+- [x] Guarantee real-life examples for every A–Z dictionary lookup (`DictionaryEntryMapper` fallback) and allow bookmarking searched words into **My Words**
+- [x] Add **inline side-by-side translation** next to the English word, below the English meaning, and below the real-life example across 12 Indian languages
+- [x] Add full **Game Structure** (`GameProgressManager`, XP, Levels & Ranks, Daily Quests, combo multipliers, and `LevelUpDialogHelper` celebration)
+- [x] Add smooth animations (`UiAnimations` card entrances, 3D flashcard flips, animated progress bars, XP popups, and error shakes)
+- [x] Add first-launch animated **App Guide Bot** walkthrough (`AppTutorialDialogFragment`, replayable anytime from Home)
+
+---
+
 ## Phase 7: AI English Tutor
 **Status:** Not Started
 

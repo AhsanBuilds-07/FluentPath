@@ -19,13 +19,17 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.ahsan.fluentpath.MainActivity;
 import com.ahsan.fluentpath.R;
 import com.ahsan.fluentpath.data.DailyVocabularyRepository;
+import com.ahsan.fluentpath.game.GameProgressManager;
+import com.ahsan.fluentpath.game.LevelUpDialogHelper;
 import com.ahsan.fluentpath.model.Word;
 import com.ahsan.fluentpath.reminder.DailyReminderNotificationHelper;
 import com.ahsan.fluentpath.reminder.DailyReminderScheduler;
 import com.ahsan.fluentpath.reminder.ReminderPreferences;
 import com.ahsan.fluentpath.ui.adapter.WordAdapter;
 import com.ahsan.fluentpath.ui.detail.WordDetailBottomSheet;
+import com.ahsan.fluentpath.ui.tutorial.AppTutorialDialogFragment;
 import com.ahsan.fluentpath.util.PronunciationHelper;
+import com.ahsan.fluentpath.util.UiAnimations;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
@@ -36,21 +40,38 @@ import com.google.android.material.timepicker.TimeFormat;
 import java.util.List;
 
 /**
- * Home screen displaying today's 10 daily vocabulary words from Room, learning progress,
- * streak summary, and configurable WorkManager daily study reminders.
+ * Home screen featuring a gamified Level/XP HUD, 3 Daily Quests, first-launch
+ * interactive App Guide, today's 10 fresh vocabulary words from Room, and daily reminders.
  */
 public class HomeFragment extends Fragment {
 
     private DailyVocabularyRepository repository;
+    private GameProgressManager gameProgressManager;
     private ReminderPreferences reminderPreferences;
     private PronunciationHelper pronunciationHelper;
     private WordAdapter adapter;
 
+    private View cardHomeHero;
+    private View cardDailyQuests;
+    private TextView tvHomeLevelPill;
+    private TextView tvHomeFloatingXp;
     private TextView tvDailyDateBadge;
+    private TextView tvHomeTotalXp;
+    private TextView tvHomeXpProgress;
+    private LinearProgressIndicator progressHomeXp;
     private TextView tvHeroProgress;
     private LinearProgressIndicator progressDaily;
     private TextView tvStreakValue;
     private TextView tvSavedValue;
+
+    private TextView tvQuestsBadge;
+    private TextView tvQuestWordsStatus;
+    private TextView tvQuestLookupsStatus;
+    private TextView tvQuestGamesStatus;
+    private LinearProgressIndicator progressQuestWords;
+    private LinearProgressIndicator progressQuestLookups;
+    private LinearProgressIndicator progressQuestGames;
+
     private TextView tvReminderStatus;
     private MaterialSwitch switchDailyReminder;
     private MaterialButton btnTestReminder;
@@ -95,21 +116,42 @@ public class HomeFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         repository = new DailyVocabularyRepository(requireContext());
+        gameProgressManager = new GameProgressManager(requireContext());
         reminderPreferences = new ReminderPreferences(requireContext());
         pronunciationHelper = new PronunciationHelper(requireContext());
 
+        cardHomeHero = view.findViewById(R.id.cardHomeHero);
+        cardDailyQuests = view.findViewById(R.id.cardDailyQuests);
+        tvHomeLevelPill = view.findViewById(R.id.tvHomeLevelPill);
+        tvHomeFloatingXp = view.findViewById(R.id.tvHomeFloatingXp);
         tvDailyDateBadge = view.findViewById(R.id.tvDailyDateBadge);
+        tvHomeTotalXp = view.findViewById(R.id.tvHomeTotalXp);
+        tvHomeXpProgress = view.findViewById(R.id.tvHomeXpProgress);
+        progressHomeXp = view.findViewById(R.id.progressHomeXp);
         tvHeroProgress = view.findViewById(R.id.tvHeroProgress);
         progressDaily = view.findViewById(R.id.progressDaily);
         tvStreakValue = view.findViewById(R.id.tvStreakValue);
         tvSavedValue = view.findViewById(R.id.tvSavedValue);
+
+        tvQuestsBadge = view.findViewById(R.id.tvQuestsBadge);
+        tvQuestWordsStatus = view.findViewById(R.id.tvQuestWordsStatus);
+        tvQuestLookupsStatus = view.findViewById(R.id.tvQuestLookupsStatus);
+        tvQuestGamesStatus = view.findViewById(R.id.tvQuestGamesStatus);
+        progressQuestWords = view.findViewById(R.id.progressQuestWords);
+        progressQuestLookups = view.findViewById(R.id.progressQuestLookups);
+        progressQuestGames = view.findViewById(R.id.progressQuestGames);
+
         tvReminderStatus = view.findViewById(R.id.tvReminderStatus);
         switchDailyReminder = view.findViewById(R.id.switchDailyReminder);
         btnTestReminder = view.findViewById(R.id.btnTestReminder);
         MaterialButton btnReminderTime = view.findViewById(R.id.btnReminderTime);
+        MaterialButton btnOpenGuide = view.findViewById(R.id.btnOpenGuide);
+
+        btnOpenGuide.setOnClickListener(v -> showInteractiveGuide());
 
         MaterialButton btnHeroPractice = view.findViewById(R.id.btnHeroPractice);
         btnHeroPractice.setOnClickListener(v -> {
+            UiAnimations.pulsePop(btnHeroPractice);
             if (getActivity() instanceof MainActivity) {
                 ((MainActivity) getActivity()).navigateToPracticeTab();
             }
@@ -143,7 +185,12 @@ public class HomeFragment extends Fragment {
             @Override
             public void onLearnedClicked(Word word) {
                 boolean next = !word.isLearned();
-                repository.setWordLearned(word.getId(), next, unused -> refreshDailyWords());
+                repository.setWordLearned(word.getId(), next, unused -> {
+                    if (next && isAdded()) {
+                        handleWordLearnedXp();
+                    }
+                    refreshDailyWords();
+                });
             }
         });
         rvDailyPreview.setAdapter(adapter);
@@ -151,16 +198,28 @@ public class HomeFragment extends Fragment {
         getParentFragmentManager().setFragmentResultListener(
                 WordDetailBottomSheet.RESULT_KEY,
                 getViewLifecycleOwner(),
-                (requestKey, bundle) -> refreshDailyWords()
+                (requestKey, bundle) -> {
+                    refreshGameHud();
+                    refreshDailyWords();
+                }
         );
 
+        UiAnimations.animateCardEntrance(cardHomeHero, 0);
+        UiAnimations.animateCardEntrance(cardDailyQuests, 1);
+
+        refreshGameHud();
         refreshDailyWords();
         updateReminderCardUi();
+
+        if (!gameProgressManager.hasSeenTutorial()) {
+            showInteractiveGuide();
+        }
     }
 
     @Override
     public void onResume() {
         super.onResume();
+        refreshGameHud();
         refreshDailyWords();
         updateReminderCardUi();
     }
@@ -171,6 +230,99 @@ public class HomeFragment extends Fragment {
         if (pronunciationHelper != null) {
             pronunciationHelper.shutdown();
         }
+    }
+
+    private void showInteractiveGuide() {
+        if (!isAdded()) {
+            return;
+        }
+        if (getParentFragmentManager().findFragmentByTag("app_tutorial_guide") == null) {
+            AppTutorialDialogFragment.newInstance()
+                    .show(getParentFragmentManager(), "app_tutorial_guide");
+        }
+    }
+
+    private void handleWordLearnedXp() {
+        GameProgressManager.XpAwardResult result = gameProgressManager.recordWordLearned();
+        UiAnimations.showFloatingXpToast(
+                tvHomeFloatingXp,
+                getString(R.string.game_xp_earned_toast, result.getAwardedXp())
+        );
+        UiAnimations.pulsePop(tvHomeLevelPill);
+        refreshGameHud();
+
+        if (result.getQuestCompletedName() != null && getView() != null) {
+            Snackbar.make(
+                    getView(),
+                    getString(
+                            R.string.game_quest_completed_toast,
+                            result.getQuestCompletedName(),
+                            GameProgressManager.REWARD_QUEST_WORDS
+                    ),
+                    Snackbar.LENGTH_SHORT
+            ).show();
+        }
+        LevelUpDialogHelper.showIfLeveledUp(requireContext(), result);
+    }
+
+    private void refreshGameHud() {
+        if (!isAdded() || gameProgressManager == null) {
+            return;
+        }
+        GameProgressManager.GameSnapshot snap = gameProgressManager.getSnapshot();
+        tvHomeLevelPill.setText(getString(
+                R.string.game_level_pill,
+                snap.getLevel(),
+                snap.getRankTitle()
+        ));
+        tvHomeTotalXp.setText(getString(R.string.game_total_xp, snap.getTotalXp()));
+        tvHomeXpProgress.setText(getString(
+                R.string.game_xp_progress,
+                snap.getXpIntoLevel(),
+                snap.getXpForNextLevel(),
+                snap.getLevel() + 1
+        ));
+        progressHomeXp.setMax(snap.getXpForNextLevel());
+        UiAnimations.animateProgressBar(progressHomeXp, snap.getXpIntoLevel());
+
+        // Daily Quests
+        tvQuestsBadge.setText(getString(R.string.quests_progress_badge, snap.getCompletedQuestCount()));
+
+        int wordsDone = Math.min(snap.getQuestWords(), GameProgressManager.TARGET_QUEST_WORDS);
+        progressQuestWords.setMax(GameProgressManager.TARGET_QUEST_WORDS);
+        progressQuestWords.setProgressCompat(wordsDone, true);
+        tvQuestWordsStatus.setText(formatQuestStatus(
+                wordsDone,
+                GameProgressManager.TARGET_QUEST_WORDS,
+                GameProgressManager.REWARD_QUEST_WORDS
+        ));
+
+        int lookupsDone = Math.min(snap.getQuestLookups(), GameProgressManager.TARGET_QUEST_LOOKUPS);
+        progressQuestLookups.setMax(GameProgressManager.TARGET_QUEST_LOOKUPS);
+        progressQuestLookups.setProgressCompat(lookupsDone, true);
+        tvQuestLookupsStatus.setText(formatQuestStatus(
+                lookupsDone,
+                GameProgressManager.TARGET_QUEST_LOOKUPS,
+                GameProgressManager.REWARD_QUEST_LOOKUPS
+        ));
+
+        int gamesDone = Math.min(snap.getQuestGames(), GameProgressManager.TARGET_QUEST_GAMES);
+        progressQuestGames.setMax(GameProgressManager.TARGET_QUEST_GAMES);
+        progressQuestGames.setProgressCompat(gamesDone, true);
+        tvQuestGamesStatus.setText(formatQuestStatus(
+                gamesDone,
+                GameProgressManager.TARGET_QUEST_GAMES,
+                GameProgressManager.REWARD_QUEST_GAMES
+        ));
+    }
+
+    private String formatQuestStatus(int current, int target, int rewardXp) {
+        if (current >= target) {
+            return getString(R.string.quest_done_label) + " • " + getString(R.string.quest_reward_xp, rewardXp);
+        }
+        return getString(R.string.quest_step_count, current, target)
+                + " • "
+                + getString(R.string.quest_reward_xp, rewardXp);
     }
 
     private void setupReminderControls(View rootView, MaterialButton btnReminderTime) {
@@ -298,7 +450,7 @@ public class HomeFragment extends Fragment {
 
             tvDailyDateBadge.setText(data.getTodayDate());
             progressDaily.setMax(totalCount > 0 ? totalCount : 10);
-            progressDaily.setProgress(learnedCount);
+            UiAnimations.animateProgressBar(progressDaily, learnedCount);
             tvHeroProgress.setText(getString(R.string.home_hero_progress_count, learnedCount, totalCount));
             tvStreakValue.setText(getString(R.string.home_streak_days, streakDays));
             tvSavedValue.setText(getString(R.string.home_saved_count, bookmarkedCount));

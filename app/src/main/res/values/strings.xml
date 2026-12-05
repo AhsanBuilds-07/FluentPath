@@ -28,42 +28,76 @@
     <string name="action_mark_difficult">Difficult</string>
     <string name="action_difficult_done">Difficult ✓</string>
 
-    <!-- Home Screen -->
+    <!-- Home Screen & Game HUD -->
     <string name="home_greeting">Welcome back</string>
-    <string name="home_subtitle">Master 10 everyday English words each day.</string>
-    <string name="home_hero_title">Today\'s Vocabulary</string>
+    <string name="home_subtitle">10 new words daily • Play, level up &amp; master English.</string>
+    <string name="home_guide_button">App Guide</string>
+    <string name="home_hero_title">Today\'s Vocabulary Quest</string>
     <string name="home_hero_progress_count">%1$d of %2$d words learned today</string>
-    <string name="home_hero_cta">Start Daily Practice</string>
+    <string name="home_hero_cta">Play Daily Arena</string>
     <string name="home_streak_days">%d Days</string>
     <string name="home_streak_label">Current Streak</string>
     <string name="home_saved_count">%d Words</string>
     <string name="home_saved_label">Bookmarked</string>
-    <string name="home_section_today">Today\'s 10 Words</string>
+    <string name="home_section_today">Today\'s 10 Fresh Words</string>
+    <string name="home_daily_fresh_note">Auto-refreshes with new words every day</string>
 
-    <!-- Dictionary Screen -->
-    <string name="dict_title">Smart Dictionary</string>
-    <string name="dict_subtitle">Understand words in simple English before translating.</string>
-    <string name="dict_search_hint">Search any English word…</string>
+    <!-- Game Levels & Daily Quests -->
+    <string name="game_level_pill">LVL %1$d • %2$s</string>
+    <string name="game_xp_progress">%1$d / %2$d XP to Level %3$d</string>
+    <string name="game_total_xp">%d XP Total</string>
+    <string name="game_xp_earned_toast">+%d XP!</string>
+    <string name="game_quest_completed_toast">Quest Complete: %1$s (+%2$d XP!)</string>
+    <string name="quests_card_title">Daily Quests</string>
+    <string name="quests_progress_badge">%1$d / 3 Done</string>
+    <string name="quest_words_title">Learn 3 words today</string>
+    <string name="quest_lookups_title">Search 2 words in A–Z Dictionary</string>
+    <string name="quest_games_title">Complete 1 Practice Arena game</string>
+    <string name="quest_reward_xp">+%d XP</string>
+    <string name="quest_step_count">%1$d/%2$d</string>
+    <string name="quest_done_label">Done ✓</string>
+
+    <!-- Level Up Dialog -->
+    <string name="level_up_title">Level Up</string>
+    <string name="level_up_badge">LEVEL UP CELEBRATION</string>
+    <string name="level_up_number">Level %d Unlocked!</string>
+    <string name="level_up_rank">New Rank: %s</string>
+    <string name="level_up_message">You now have %d XP total! Keep learning daily words and playing quizzes to reach the next rank.</string>
+    <string name="level_up_continue">Awesome, Keep Playing!</string>
+
+    <!-- Dictionary Screen (A-Z + Inline Translation) -->
+    <string name="dict_title">A–Z Smart Dictionary</string>
+    <string name="dict_subtitle">Search any word from A to Z for meanings, real-life examples &amp; side-by-side translation.</string>
+    <string name="dict_search_hint">Search any word (e.g. kite, courage)…</string>
     <string name="dict_search_button">Search</string>
-    <string name="dict_empty_query_msg">Type an English word or tap a quick-try chip.</string>
-    <string name="dict_quick_try">Try a word:</string>
-    <string name="dict_live_notice">Live English Dictionary • Think in English first</string>
+    <string name="dict_empty_query_msg">Type any English word from A to Z or tap a quick-try chip.</string>
+    <string name="dict_quick_try">Try any word A–Z:</string>
+    <string name="sample_word_kite">Kite</string>
+    <string name="sample_word_resilient">Resilient</string>
+    <string name="sample_word_meticulous">Meticulous</string>
+    <string name="sample_word_candid">Candid</string>
+    <string name="sample_word_serendipity">Serendipity</string>
+    <string name="dict_live_notice">Live A–Z English Dictionary • Any word, anytime</string>
     <string name="dict_offline_notice">Offline Mode — Showing saved local vocabulary entry</string>
-    <string name="dict_loading_msg">Looking up English definition…</string>
+    <string name="dict_loading_msg">Looking up A–Z definition…</string>
     <string name="dict_not_found_title">Word not found</string>
     <string name="dict_not_found_body">We could not find a definition for “%s”. Check the spelling and try again.</string>
     <string name="dict_error_title">Unable to connect</string>
     <string name="dict_retry">Retry</string>
     <string name="dict_meaning_label">Simple Meaning</string>
     <string name="dict_example_label">Real-Life Example</string>
-    <string name="dict_no_example">No example sentence provided by the dictionary API.</string>
+    <string name="dict_no_example">Try using this word in a short everyday sentence today.</string>
     <string name="dict_synonyms_label">Synonyms</string>
     <string name="dict_antonyms_label">Antonyms</string>
-    <string name="dict_translate_show">Translate to Indian Languages</string>
-    <string name="dict_translate_hide">Hide Translation Panel</string>
-    <string name="dict_translate_choose_language">Choose an Indian language:</string>
+    <string name="dict_translate_show">Translate Language (Next to Meaning &amp; Example)</string>
+    <string name="dict_translate_hide">Hide Translation</string>
+    <string name="dict_translate_choose_language">Tap a language to translate word, meaning &amp; example:</string>
     <string name="dict_translate_header">%1$s (%2$s)</string>
-    <string name="dict_translate_meaning_prefix">Meaning: %s</string>
+    <string name="dict_translate_word_inline">%1$s: %2$s</string>
+    <string name="dict_translate_meaning_prefix">Meaning (%1$s): %2$s</string>
+    <string name="dict_translate_example_prefix">Real-Life Example (%1$s): %2$s</string>
+    <string name="dict_saved_to_vault">Saved “%s” to My Words!</string>
+    <string name="dict_removed_from_vault">Removed “%s” from Bookmarks.</string>
     <string name="lang_hi">Hindi</string>
     <string name="lang_gu">Gujarati</string>
     <string name="lang_kn">Kannada</string>
@@ -78,7 +112,7 @@
     <string name="lang_as">Assamese</string>
 
     <!-- My Words Screen -->
-    <string name="my_words_title">My Words</string>
+    <string name="my_words_title">My Words Vault</string>
     <string name="my_words_subtitle">Review unlocked, bookmarked, and difficult words.</string>
     <string name="my_words_search_hint">Filter your words…</string>
     <string name="chip_all">All</string>
@@ -95,24 +129,21 @@
     <string name="my_words_open_calendar">Choose from Calendar…</string>
     <string name="my_words_clear_date">Clear</string>
     <string name="my_words_calendar_title">Select Vocabulary Date</string>
-    <string name="sample_word_resilient">Resilient</string>
-    <string name="sample_word_meticulous">Meticulous</string>
-    <string name="sample_word_candid">Candid</string>
 
-    <!-- Practice Screen -->
-    <string name="practice_title">Practice &amp; Quizzes</string>
-    <string name="practice_subtitle">Test your understanding and strengthen long-term memory.</string>
-    <string name="practice_badge_live">%d Quizzes Done</string>
-    <string name="practice_badge_new">Ready to Practice</string>
+    <!-- Practice Screen (Game Arena) -->
+    <string name="practice_title">Game Arena</string>
+    <string name="practice_subtitle">Play vocabulary challenges, earn XP, and level up!</string>
+    <string name="practice_badge_live">%d Games Played</string>
+    <string name="practice_badge_new">Arena Ready</string>
     <string name="practice_source_label">Word Pool:</string>
     <string name="practice_source_today">Today\'s 10</string>
     <string name="practice_source_revision">Revision (%d)</string>
     <string name="practice_source_revision_empty">Revision</string>
     <string name="practice_source_all">All Unlocked</string>
-    <string name="practice_hero_title">Daily Revision Challenge</string>
-    <string name="practice_hero_stats_live">%1$d%% Overall Accuracy • %2$d%% Best • %3$d Flashcards</string>
-    <string name="practice_hero_stats_empty">Take your first quiz to start tracking accuracy</string>
-    <string name="practice_hero_cta">Start Quick Mix</string>
+    <string name="practice_hero_title">Daily XP Challenge</string>
+    <string name="practice_hero_stats_live">%1$d%% Accuracy • %2$d%% Best • %3$d XP Total</string>
+    <string name="practice_hero_stats_empty">Play your first game to earn XP &amp; level up!</string>
+    <string name="practice_hero_cta">Play Quick Mix (+XP)</string>
     <string name="practice_stat_accuracy">Overall Accuracy</string>
     <string name="practice_stat_best">Best: %d%%</string>
     <string name="practice_stat_best_none" formatted="false">Best: --%</string>
@@ -120,34 +151,40 @@
     <string name="practice_stat_percent_empty" formatted="false">--%</string>
     <string name="practice_stat_streak_title">Learning Streak</string>
     <string name="practice_stat_learned_sub">%d Words Learned Total</string>
-    <string name="practice_modes_title">Exercise Modes</string>
+    <string name="practice_modes_title">Choose Your Game Mode</string>
+    <string name="mode_xp_per_q">+10 XP / Q</string>
+    <string name="mode_xp_flashcard">+5 XP / Card</string>
+    <string name="mode_xp_match">+10 XP / Pair</string>
+    <string name="mode_xp_sentence">+15 XP / Build</string>
     <string name="mode_mcq_title">Multiple Choice</string>
-    <string name="mode_mcq_desc">See a word and pick its correct simple English meaning.</string>
-    <string name="mode_guess_title">Guess the Meaning</string>
-    <string name="mode_guess_desc">Read a meaning and find the matching English word.</string>
-    <string name="mode_flashcards_title">Flashcards</string>
-    <string name="mode_flashcards_desc">Flip cards, hear audio, and mark Learned or Difficult.</string>
+    <string name="mode_mcq_desc">Pick the right English meaning fast to build combos.</string>
+    <string name="mode_guess_title">Guess the Word</string>
+    <string name="mode_guess_desc">Read a clue and spot the matching word.</string>
+    <string name="mode_flashcards_title">3D Flip Flashcards</string>
+    <string name="mode_flashcards_desc">Flip cards in 3D, listen, and master words for XP.</string>
     <string name="mode_fill_title">Fill in the Blanks</string>
-    <string name="mode_fill_desc">Complete real-life sentences using the right word.</string>
+    <string name="mode_fill_desc">Complete real-life sentences using the exact word.</string>
     <string name="mode_match_title">Word Matching</string>
-    <string name="mode_match_desc">Match vocabulary words to their meanings in rounds.</string>
-    <string name="mode_sentence_title">Sentence Building</string>
-    <string name="mode_sentence_desc">Tap shuffled word tiles in order to build a sentence.</string>
+    <string name="mode_match_desc">Pair English words with meanings in rapid rounds.</string>
+    <string name="mode_sentence_title">Sentence Builder</string>
+    <string name="mode_sentence_desc">Tap shuffled word tiles in order to rebuild sentences.</string>
 
     <!-- Practice Session Activity -->
     <string name="cd_close_session">Close practice session</string>
     <string name="practice_session_progress">%1$d / %2$d</string>
     <string name="practice_session_score">Score: %d</string>
+    <string name="practice_session_combo">🔥 %dx Combo</string>
     <string name="practice_round_progress">Round %1$d of %2$d</string>
     <string name="practice_fallback_revision">No bookmarked or difficult words yet — practicing Today\'s 10 instead.</string>
     <string name="practice_fallback_empty">No words available to practice yet.</string>
     <string name="practice_type_mcq">MULTIPLE CHOICE — Pick the meaning</string>
     <string name="practice_type_guess">GUESS THE WORD — Match the meaning</string>
     <string name="practice_type_fill">FILL IN THE BLANK — Complete the sentence</string>
-    <string name="practice_feedback_correct">Correct! Well done.</string>
+    <string name="practice_feedback_correct">Awesome! +10 XP earned.</string>
+    <string name="practice_feedback_combo">Amazing! %1$dx Combo (+%2$d XP)</string>
     <string name="practice_feedback_wrong">Not quite — correct answer: %s</string>
     <string name="practice_next_question">Next Question</string>
-    <string name="practice_finish_session">View Results</string>
+    <string name="practice_finish_session">View Rewards</string>
 
     <!-- Flashcards -->
     <string name="flashcard_front_badge">FRONT • TAP TO FLIP</string>
@@ -155,7 +192,7 @@
     <string name="flashcard_tap_reveal">Tap card to reveal meaning &amp; example</string>
     <string name="flashcard_flip">Flip Card</string>
     <string name="flashcard_needs_review">Needs Review</string>
-    <string name="flashcard_got_it">Got It!</string>
+    <string name="flashcard_got_it">Got It! (+5 XP)</string>
     <string name="flashcard_synonyms_line">Synonyms: %s</string>
     <string name="flashcard_phrases_line">Common Phrases: %s</string>
 
@@ -172,18 +209,18 @@
     <string name="sentence_clear">Clear</string>
     <string name="sentence_hint">Hint</string>
     <string name="sentence_check">Check Sentence</string>
-    <string name="sentence_feedback_correct">Perfect sentence! Listen or continue.</string>
+    <string name="sentence_feedback_correct">Perfect sentence! +15 XP earned.</string>
     <string name="sentence_feedback_wrong">Correct sentence: %s</string>
 
     <!-- Session Summary -->
-    <string name="summary_title">Session Complete!</string>
-    <string name="summary_subtitle_quiz">Great job practicing your vocabulary today.</string>
-    <string name="summary_subtitle_flashcards">You reviewed %d flashcards in this session.</string>
+    <string name="summary_title">Arena Complete!</string>
+    <string name="summary_subtitle_quiz">Great job! You earned +%d XP in this session.</string>
+    <string name="summary_subtitle_flashcards">You reviewed %1$d flashcards and earned +%2$d XP!</string>
     <string name="summary_score_label">Score</string>
     <string name="summary_accuracy_label">Accuracy</string>
     <string name="summary_streak_label">Current Streak</string>
-    <string name="summary_practice_again">Practice Again</string>
-    <string name="summary_back_to_practice">Back to Practice</string>
+    <string name="summary_practice_again">Play Again</string>
+    <string name="summary_back_to_practice">Back to Arena</string>
 
     <!-- Daily Reminders & Notifications (Phase 6) -->
     <string name="reminder_card_title">Daily Study Reminder</string>
@@ -201,5 +238,57 @@
     <string name="reminder_notif_title">Time for your 10 daily words!</string>
     <string name="reminder_notif_body_word">Featured word: %1$s • %2$d words left to learn today.</string>
     <string name="reminder_notif_body_generic">You have %d words left to review today. Keep your streak alive!</string>
-    <string name="reminder_notif_body_done">You finished today\'s 10 words! Tap to try a quick quiz.</string>
+    <string name="reminder_notif_body_done">You finished today\'s 10 words! Tap to play a quick XP game.</string>
+
+    <!-- Interactive App Guide Bot (Onboarding Video-Style Tour) -->
+    <string name="tutorial_bot_name">FluentPath Guide Bot</string>
+    <string name="tutorial_step_badge">Interactive Tour • Step %1$d of %2$d</string>
+    <string name="tutorial_skip">Skip</string>
+    <string name="tutorial_play">Auto-Play ▶</string>
+    <string name="tutorial_pause">Playing ⏸</string>
+    <string name="tutorial_prev">Previous</string>
+    <string name="tutorial_next">Next</string>
+    <string name="tutorial_finish">Start Playing!</string>
+    <string name="tutorial_ask_bot_label">Tap to ask Guide Bot:</string>
+    <string name="tutorial_q_daily">New words every day?</string>
+    <string name="tutorial_q_any_word">Search A–Z words?</string>
+    <string name="tutorial_q_level">How do Levels work?</string>
+    <string name="tutorial_a_daily">Yes! Every new day automatically unlocks 10 fresh non-repeating words from our 120-word offline bank (12 full days zero-repeat), plus you can search &amp; save any A–Z word anytime!</string>
+    <string name="tutorial_a_any_word">Go to the Dictionary tab and type ANY English word from A to Z—like “kite”, “courage”, or “serendipity”. Tap Translate Language to see its meaning &amp; real-life example right next to it!</string>
+    <string name="tutorial_a_level">Every action earns XP: +15 XP for learning a word, +5 XP for dictionary lookups, and +10 XP per quiz answer. Complete Daily Quests for +30 XP bonuses and unlock higher Ranks!</string>
+
+    <string name="tutorial_s1_tag">STEP 1 • GAME LEVELS &amp; QUESTS</string>
+    <string name="tutorial_s1_demo_title">LVL 1 → LVL 2 • Vocab Builder</string>
+    <string name="tutorial_s1_demo_sub">+15 XP Learned • +30 XP Daily Quests</string>
+    <string name="tutorial_s1_demo_body">Earn XP every time you learn a word, search the dictionary, or win quiz combos to climb ranks!</string>
+    <string name="tutorial_s1_bot_title">Welcome to FluentPath!</string>
+    <string name="tutorial_s1_bot_msg">Hi! I am your FluentPath Guide Bot. I built this app like a fun daily game so learning English never feels boring. Let me give you a quick tour!</string>
+
+    <string name="tutorial_s2_tag">STEP 2 • NEW WORDS EVERY DAY</string>
+    <string name="tutorial_s2_demo_title">Today\'s 10 Fresh Words</string>
+    <string name="tutorial_s2_demo_sub">Auto-updates every day • 120-word catalog</string>
+    <string name="tutorial_s2_demo_body">Tap any word card to hear pronunciation, read real-life examples, and mark Learned for +15 XP.</string>
+    <string name="tutorial_s2_bot_title">Fresh Daily Words &amp; Audio</string>
+    <string name="tutorial_s2_bot_msg">Every day you open Home, 10 brand-new words wait for you with zero repeats across 12 days—plus 3 Daily Quests for bonus XP!</string>
+
+    <string name="tutorial_s3_tag">STEP 3 • A–Z DICTIONARY + INLINE TRANSLATE</string>
+    <string name="tutorial_s3_demo_title">“Kite” → पतंग (Hindi)</string>
+    <string name="tutorial_s3_demo_sub">Meaning &amp; Real-Life Example translated side-by-side</string>
+    <string name="tutorial_s3_demo_body">Meaning: A light frame that flies in the wind → हवा में उड़ने वाली पतंग\nExample: Children laughed as a bright red kite soared high.</string>
+    <string name="tutorial_s3_bot_title">Search Any Word A–Z (Like “Kite”!)</string>
+    <string name="tutorial_s3_bot_msg">Open Dictionary and type any English word from A to Z. Click “Translate Language” to see its meaning and real-life example translated right next to the English text!</string>
+
+    <string name="tutorial_s4_tag">STEP 4 • GAME ARENA</string>
+    <string name="tutorial_s4_demo_title">6 Game Modes • 🔥 Combo Streaks</string>
+    <string name="tutorial_s4_demo_sub">MCQ • Flashcards • Match • Sentence Builder</string>
+    <string name="tutorial_s4_demo_body">Flip 3D flashcards, match word pairs, and rebuild real sentences to keep your streak &amp; accuracy climbing.</string>
+    <string name="tutorial_s4_bot_title">Play &amp; Level Up in the Arena</string>
+    <string name="tutorial_s4_bot_msg">Visit Practice to play 6 interactive mini-games. Correct streaks build fire combos and boost your rank from Word Explorer to Grandmaster!</string>
+
+    <string name="tutorial_s5_tag">STEP 5 • MY WORDS VAULT &amp; REMINDERS</string>
+    <string name="tutorial_s5_demo_title">Bookmark A–Z Words &amp; Set Reminders</string>
+    <string name="tutorial_s5_demo_sub">Calendar History • 9:00 AM Daily Bell</string>
+    <string name="tutorial_s5_demo_body">Save searched words like “Kite” into My Words, filter by date, and set a daily notification so you never miss a day.</string>
+    <string name="tutorial_s5_bot_title">You\'re Ready to Launch!</string>
+    <string name="tutorial_s5_bot_msg">Tap “Start Playing!” below to begin Day 1. You can replay this Guide anytime from the top of the Home screen!</string>
 </resources>

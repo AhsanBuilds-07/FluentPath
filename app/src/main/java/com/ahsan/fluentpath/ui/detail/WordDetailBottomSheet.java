@@ -110,6 +110,11 @@ public class WordDetailBottomSheet extends BottomSheetDialogFragment {
             boolean next = !currentWord.isLearned();
             currentWord.setLearned(next);
             updateActionButtons();
+            if (next && getContext() != null) {
+                com.ahsan.fluentpath.game.GameProgressManager.XpAwardResult xpResult =
+                        new com.ahsan.fluentpath.game.GameProgressManager(requireContext()).recordWordLearned();
+                com.ahsan.fluentpath.game.LevelUpDialogHelper.showIfLeveledUp(requireContext(), xpResult);
+            }
             repository.setWordLearned(currentWord.getId(), next, unused -> notifyParentUpdated());
         });
 

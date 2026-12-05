@@ -34,10 +34,11 @@ Many English learners struggle to retain new vocabulary because dictionary looku
 
 ## Planned Features
 
-- **Daily Vocabulary:** 10 daily intermediate English words with pronunciation, part of speech, simple English meaning, real-life example sentence, synonyms, antonyms, common phrases, audio pronunciation, learned tracking, and bookmarks.
-- **Smart Dictionary:** English word search with on-demand translation into Hindi, Gujarati, Kannada, Marathi, Bengali, Tamil, Telugu, Malayalam, Punjabi, Urdu, Odia, and Assamese.
+- **Daily Vocabulary:** 10 fresh intermediate English words every day from a 120-word A–Z bank (12 full days without repeats before cycling), with pronunciation, part of speech, simple English meaning, real-life example sentence, synonyms, antonyms, common phrases, audio pronunciation, learned tracking, and bookmarks.
+- **A–Z Smart Dictionary & Inline Translation:** Search any English word from A to Z (such as *kite*, *courage*, or *serendipity*) with guaranteed real-life examples, bookmark any searched word straight into **My Words**, and reveal **side-by-side translations** of the word, meaning, and example into 12 Indian languages (Hindi, Gujarati, Kannada, Marathi, Bengali, Tamil, Telugu, Malayalam, Punjabi, Urdu, Odia, and Assamese).
 - **Vocabulary History ("My Words"):** Date-based history, search across past vocabulary, favourites, difficult-words collection, and revision.
-- **Practice & Quizzes:** Multiple-choice questions, guess the meaning, fill in the blanks, word matching, sentence building, flashcards, and streak/score tracking.
+- **Gamified Practice Arena:** Interactive quizzes (MCQ, Guess the Word, Fill in the Blanks, Word Matching, Sentence Building, Quick Mix), 3D flip flashcards, live combo multipliers, XP, Levels & Ranks (*Word Explorer* → *Word Grandmaster*), Daily Quests, and Level-Up celebration dialogs.
+- **Interactive App Guide Bot:** Animated 5-step walkthrough tour on first launch (and replayable anytime from Home) with quick-ask Guide Bot buttons.
 - **AI English Tutor (Future Phase):** Topic-based conversation, interview preparation, grammar correction, and sentence improvement via a secure backend.
 - **Speaking & Pronunciation (Future Phase):** Speech-to-text practice and spoken sentence feedback.
 
@@ -87,7 +88,7 @@ Dependencies are introduced **only when needed** by the active development phase
 
 ## Project Structure
 
-### Current Structure (Phase 6)
+### Current Structure (Phase 6 + Product Upgrade)
 
 ```text
 FluentPath/
@@ -109,14 +110,17 @@ FluentPath/
 │       │   │   │   │   ├── ApiClient.java        # Retrofit singleton instances
 │       │   │   │   │   ├── DictionaryApiResponse.java # Free Dictionary API DTOs
 │       │   │   │   │   ├── DictionaryApiService.java  # Retrofit dictionary endpoint
-│       │   │   │   │   ├── DictionaryEntryMapper.java # Maps API DTOs to Word model
+│       │   │   │   │   ├── DictionaryEntryMapper.java # Maps API DTOs + guaranteed real-life examples
 │       │   │   │   │   ├── IndianLanguage.java   # 12 supported Indian languages
 │       │   │   │   │   ├── TranslationApiResponse.java # MyMemory translation DTO
 │       │   │   │   │   └── TranslationApiService.java  # Retrofit translation endpoint
-│       │   │   │   ├── DailyVocabularyRepository.java # Room + streak persistence coordinator
+│       │   │   │   ├── DailyVocabularyRepository.java # Room + streak + A-Z save coordinator
 │       │   │   │   ├── DailyWordSelector.java    # Non-repeating 10-word daily selector
-│       │   │   │   ├── DictionaryRepository.java # Live API + offline fallback + translation cache
-│       │   │   │   └── VocabularyBank.java       # 30 curated intermediate everyday words
+│       │   │   │   ├── DictionaryRepository.java # Live API + offline fallback + inline translations
+│       │   │   │   └── VocabularyBank.java       # 120 curated A-Z intermediate everyday words
+│       │   │   ├── game/
+│       │   │   │   ├── GameProgressManager.java  # XP, Levels, Ranks & Daily Quests persistence
+│       │   │   │   └── LevelUpDialogHelper.java  # Animated Level-Up celebration popup
 │       │   │   ├── model/
 │       │   │   │   └── Word.java                 # Core Word data model with status flags
 │       │   │   ├── practice/
@@ -137,29 +141,34 @@ FluentPath/
 │       │   │   │   ├── detail/
 │       │   │   │   │   └── WordDetailBottomSheet.java # Word detail modal & status toggles
 │       │   │   │   ├── dictionary/
-│       │   │   │   │   └── DictionaryFragment.java# Dictionary search & TTS audio
+│       │   │   │   │   └── DictionaryFragment.java# A-Z search, bookmarking, inline translation & TTS
 │       │   │   │   ├── home/
-│       │   │   │       └── HomeFragment.java     # Daily 10 words, streak & live progress
+│       │   │   │       └── HomeFragment.java     # Daily 10 words, Level/XP HUD & Daily Quests
 │       │   │   │   ├── mywords/
 │       │   │   │   │   └── MyWordsFragment.java  # Unlocked, saved, difficult & learned words
-│       │   │   │   └── practice/
-│       │   │   │       ├── PracticeFragment.java # Practice dashboard & live stats
-│       │   │   │       └── PracticeSessionActivity.java # Interactive quiz & flashcard host
+│       │   │   │   ├── practice/
+│       │   │   │   │   ├── PracticeFragment.java # Game Arena dashboard & XP rewards
+│       │   │   │   │   └── PracticeSessionActivity.java # Quizzes, 3D flashcards & combo host
+│       │   │   │   └── tutorial/
+│       │   │   │       └── AppTutorialDialogFragment.java # First-launch animated App Guide Bot
 │       │   │   └── util/
-│       │   │       └── PronunciationHelper.java  # Android TextToSpeech audio wrapper
+│       │   │       ├── PronunciationHelper.java  # Android TextToSpeech audio wrapper
+│       │   │       └── UiAnimations.java         # Card entrances, 3D flips, shakes & XP popups
 │       │   └── res/
 │       │       ├── drawable/                     # Vector icons, pill shapes, hero gradient
 │       │       ├── layout/
 │       │       │   ├── activity_main.xml         # FragmentContainerView + BottomNavigationView
-│       │       │   ├── activity_practice_session.xml # Session header + ViewStub panels
+│       │       │   ├── activity_practice_session.xml # Session header, combo/XP HUD + ViewStubs
 │       │       │   ├── bottom_sheet_word_detail.xml # Word detail modal bottom sheet
+│       │       │   ├── dialog_app_tutorial.xml   # Interactive App Guide Bot tour dialog
+│       │       │   ├── dialog_level_up.xml       # Level-Up trophy celebration dialog
 │       │       │   ├── fragment_home.xml
 │       │       │   ├── fragment_dictionary.xml
 │       │       │   ├── fragment_my_words.xml
 │       │       │   ├── fragment_practice.xml
 │       │       │   ├── item_word_card.xml        # Reusable Material 3 word card
 │       │       │   ├── layout_practice_choice.xml # MCQ / Guess / Fill-Blank panel
-│       │       │   ├── layout_practice_flashcards.xml # Flippable flashcard panel
+│       │       │   ├── layout_practice_flashcards.xml # 3D flippable flashcard panel
 │       │       │   ├── layout_practice_match.xml # Two-column Word Matching panel
 │       │       │   ├── layout_practice_sentence.xml # Sentence Building chip panel
 │       │       │   └── layout_practice_summary.xml # Session results summary panel
@@ -176,6 +185,7 @@ FluentPath/
 │       │   ├── DailyWordSelectorTest.java        # Unit tests for daily selection & cycle reset
 │       │   ├── DictionaryEntryMapperTest.java    # Unit tests for API DTO mapping & 12 languages
 │       │   ├── ExampleUnitTest.java              # Local JVM unit test
+│       │   ├── GameProgressTest.java             # Unit tests for XP, levels & daily quests
 │       │   ├── QuizGeneratorTest.java            # Unit tests for all quiz & match generators
 │       │   └── ReminderPreferencesTest.java      # Unit tests for reminder formatting & delay math
 │       └── androidTest/java/com/ahsan/fluentpath/

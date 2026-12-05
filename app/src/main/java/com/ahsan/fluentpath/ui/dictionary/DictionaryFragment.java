@@ -12,13 +12,17 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.ahsan.fluentpath.R;
 import com.ahsan.fluentpath.data.DictionaryRepository;
 import com.ahsan.fluentpath.data.remote.IndianLanguage;
+import com.ahsan.fluentpath.game.GameProgressManager;
+import com.ahsan.fluentpath.game.LevelUpDialogHelper;
 import com.ahsan.fluentpath.model.Word;
 import com.ahsan.fluentpath.util.PronunciationHelper;
+import com.ahsan.fluentpath.util.UiAnimations;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.chip.Chip;
@@ -28,15 +32,18 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 
 /**
- * Smart Dictionary screen powered by Retrofit (Free Dictionary API + MyMemory Translation API)
- * with Room offline fallback, loading/error states, and hidden-until-requested translations.
+ * A–Z Smart Dictionary screen powered by Retrofit (Free Dictionary API + MyMemory Translation API)
+ * with Room offline fallback, My Words bookmarking, XP rewards, and inline translations
+ * shown directly next to the English word, meaning, and real-life example when requested.
  */
 public class DictionaryFragment extends Fragment {
 
     private DictionaryRepository dictionaryRepository;
     private PronunciationHelper pronunciationHelper;
+    private GameProgressManager gameProgressManager;
 
     private TextInputEditText etSearchWord;
+    private TextView tvDictFloatingXp;
     private TextView tvDictStatusBanner;
     private MaterialCardView layoutDictLoading;
     private MaterialCardView layoutDictError;
@@ -46,10 +53,14 @@ public class DictionaryFragment extends Fragment {
     private MaterialCardView cardDictResult;
 
     private TextView tvDictWord;
+    private TextView tvInlineTranslatedWord;
     private TextView tvDictPronunciation;
     private TextView tvDictPartOfSpeech;
+    private ImageButton btnDictBookmark;
     private TextView tvDictMeaning;
+    private TextView tvInlineTranslatedMeaning;
     private TextView tvDictExample;
+    private TextView tvInlineTranslatedExample;
     private TextView tvDictSynonyms;
     private TextView tvDictAntonyms;
 
@@ -57,9 +68,6 @@ public class DictionaryFragment extends Fragment {
     private LinearLayout layoutTranslationPanel;
     private ChipGroup chipGroupLanguages;
     private LinearProgressIndicator progressTranslation;
-    private TextView tvTranslatedLanguageHeader;
-    private TextView tvTranslatedWord;
-    private TextView tvTranslatedMeaning;
     private LinearLayout layoutTranslationError;
     private TextView tvTranslationError;
 
@@ -84,17 +92,17 @@ public class DictionaryFragment extends Fragment {
 
         dictionaryRepository = new DictionaryRepository(requireContext());
         pronunciationHelper = new PronunciationHelper(requireContext());
+        gameProgressManager = new GameProgressManager(requireContext());
 
         bindViews(view);
         setupListeners(view);
 
-        // Load an initial local word calmly while keeping translations hidden
         dictionaryRepository.loadInitialWord(word -> {
             if (!isAdded() || getView() == null || word == null) {
                 return;
             }
             if (currentWord == null) {
-                showResult(word, false);
+                showResult(word, false, false);
             }
         });
     }
@@ -109,6 +117,7 @@ public class DictionaryFragment extends Fragment {
 
     private void bindViews(View view) {
         etSearchWord = view.findViewById(R.id.etSearchWord);
+        tvDictFloatingXp = view.findViewById(R.id.tvDictFloatingXp);
         tvDictStatusBanner = view.findViewById(R.id.tvDictStatusBanner);
         layoutDictLoading = view.findViewById(R.id.layoutDictLoading);
         layoutDictError = view.findViewById(R.id.layoutDictError);
@@ -118,10 +127,14 @@ public class DictionaryFragment extends Fragment {
         cardDictResult = view.findViewById(R.id.cardDictResult);
 
         tvDictWord = view.findViewById(R.id.tvDictWord);
+        tvInlineTranslatedWord = view.findViewById(R.id.tvInlineTranslatedWord);
         tvDictPronunciation = view.findViewById(R.id.tvDictPronunciation);
         tvDictPartOfSpeech = view.findViewById(R.id.tvDictPartOfSpeech);
+        btnDictBookmark = view.findViewById(R.id.btnDictBookmark);
         tvDictMeaning = view.findViewById(R.id.tvDictMeaning);
+        tvInlineTranslatedMeaning = view.findViewById(R.id.tvInlineTranslatedMeaning);
         tvDictExample = view.findViewById(R.id.tvDictExample);
+        tvInlineTranslatedExample = view.findViewById(R.id.tvInlineTranslatedExample);
         tvDictSynonyms = view.findViewById(R.id.tvDictSynonyms);
         tvDictAntonyms = view.findViewById(R.id.tvDictAntonyms);
 
@@ -129,9 +142,6 @@ public class DictionaryFragment extends Fragment {
         layoutTranslationPanel = view.findViewById(R.id.layoutTranslationPanel);
         chipGroupLanguages = view.findViewById(R.id.chipGroupLanguages);
         progressTranslation = view.findViewById(R.id.progressTranslation);
-        tvTranslatedLanguageHeader = view.findViewById(R.id.tvTranslatedLanguageHeader);
-        tvTranslatedWord = view.findViewById(R.id.tvTranslatedWord);
-        tvTranslatedMeaning = view.findViewById(R.id.tvTranslatedMeaning);
         layoutTranslationError = view.findViewById(R.id.layoutTranslationError);
         tvTranslationError = view.findViewById(R.id.tvTranslationError);
     }
@@ -141,11 +151,15 @@ public class DictionaryFragment extends Fragment {
         ImageButton btnDictAudio = rootView.findViewById(R.id.btnDictAudio);
         MaterialButton btnRetryTranslation = rootView.findViewById(R.id.btnRetryTranslation);
 
+        Chip chipKite = rootView.findViewById(R.id.chipSampleKite);
         Chip chipResilient = rootView.findViewById(R.id.chipSampleResilient);
+        Chip chipSerendipity = rootView.findViewById(R.id.chipSampleSerendipity);
         Chip chipMeticulous = rootView.findViewById(R.id.chipSampleMeticulous);
         Chip chipCandid = rootView.findViewById(R.id.chipSampleCandid);
 
+        chipKite.setOnClickListener(v -> quickSearch("Kite"));
         chipResilient.setOnClickListener(v -> quickSearch("Resilient"));
+        chipSerendipity.setOnClickListener(v -> quickSearch("Serendipity"));
         chipMeticulous.setOnClickListener(v -> quickSearch("Meticulous"));
         chipCandid.setOnClickListener(v -> quickSearch("Candid"));
 
@@ -165,9 +179,34 @@ public class DictionaryFragment extends Fragment {
         });
 
         btnDictAudio.setOnClickListener(v -> {
+            UiAnimations.pulsePop(btnDictAudio);
             if (currentWord == null || !pronunciationHelper.speak(currentWord.getWord())) {
                 Snackbar.make(rootView, getString(R.string.tts_unavailable_msg), Snackbar.LENGTH_SHORT).show();
             }
+        });
+
+        btnDictBookmark.setOnClickListener(v -> {
+            if (currentWord == null) {
+                return;
+            }
+            UiAnimations.pulsePop(btnDictBookmark);
+            dictionaryRepository.toggleBookmarkForWord(currentWord, updated -> {
+                if (!isAdded() || getView() == null || updated == null) {
+                    return;
+                }
+                currentWord = updated;
+                updateBookmarkButton();
+                Snackbar.make(
+                        rootView,
+                        getString(
+                                updated.isBookmarked()
+                                        ? R.string.dict_saved_to_vault
+                                        : R.string.dict_removed_from_vault,
+                                updated.getWord()
+                        ),
+                        Snackbar.LENGTH_SHORT
+                ).show();
+            });
         });
 
         btnToggleTranslate.setOnClickListener(v -> {
@@ -175,6 +214,8 @@ public class DictionaryFragment extends Fragment {
             updateTranslationPanelVisibility();
             if (isTranslationVisible && currentWord != null) {
                 fetchSelectedLanguageTranslation();
+            } else {
+                resetInlineTranslationOutputs();
             }
         });
 
@@ -220,7 +261,7 @@ public class DictionaryFragment extends Fragment {
                 if (!isAdded() || getView() == null) {
                     return;
                 }
-                showResult(word, isOfflineFallback);
+                showResult(word, isOfflineFallback, true);
             }
 
             @Override
@@ -259,9 +300,10 @@ public class DictionaryFragment extends Fragment {
         tvDictErrorTitle.setText(title);
         tvDictErrorBody.setText(body);
         btnDictRetry.setVisibility(showRetry ? View.VISIBLE : View.GONE);
+        UiAnimations.shakeError(layoutDictError);
     }
 
-    private void showResult(Word word, boolean isOfflineFallback) {
+    private void showResult(Word word, boolean isOfflineFallback, boolean awardSearchXp) {
         currentWord = word;
         layoutDictLoading.setVisibility(View.GONE);
         layoutDictError.setVisibility(View.GONE);
@@ -284,26 +326,64 @@ public class DictionaryFragment extends Fragment {
 
         tvDictSynonyms.setText(word.getSynonyms());
         tvDictAntonyms.setText(word.getAntonyms());
+        updateBookmarkButton();
 
-        // Translations always remain hidden until the user taps Translate
         isTranslationVisible = false;
         updateTranslationPanelVisibility();
-        resetTranslationOutputs();
+        resetInlineTranslationOutputs();
+        UiAnimations.animateCardEntrance(cardDictResult, 0);
+
+        if (awardSearchXp && getContext() != null) {
+            GameProgressManager.XpAwardResult result = gameProgressManager.recordDictionaryLookup();
+            UiAnimations.showFloatingXpToast(
+                    tvDictFloatingXp,
+                    getString(R.string.game_xp_earned_toast, result.getAwardedXp())
+            );
+            if (result.getQuestCompletedName() != null && getView() != null) {
+                Snackbar.make(
+                        getView(),
+                        getString(
+                                R.string.game_quest_completed_toast,
+                                result.getQuestCompletedName(),
+                                GameProgressManager.REWARD_QUEST_LOOKUPS
+                        ),
+                        Snackbar.LENGTH_SHORT
+                ).show();
+            }
+            LevelUpDialogHelper.showIfLeveledUp(requireContext(), result);
+        }
+    }
+
+    private void updateBookmarkButton() {
+        if (!isAdded() || currentWord == null || btnDictBookmark == null) {
+            return;
+        }
+        boolean bookmarked = currentWord.isBookmarked();
+        btnDictBookmark.setImageResource(
+                bookmarked ? R.drawable.ic_bookmark_filled : R.drawable.ic_bookmark_outline
+        );
+        btnDictBookmark.setColorFilter(ContextCompat.getColor(
+                requireContext(),
+                bookmarked ? R.color.fluent_teal : R.color.fluent_navy
+        ));
     }
 
     private void updateTranslationPanelVisibility() {
         layoutTranslationPanel.setVisibility(isTranslationVisible ? View.VISIBLE : View.GONE);
+        if (isTranslationVisible) {
+            UiAnimations.animateCardEntrance(layoutTranslationPanel, 0);
+        }
         btnToggleTranslate.setText(
                 isTranslationVisible ? R.string.dict_translate_hide : R.string.dict_translate_show
         );
     }
 
-    private void resetTranslationOutputs() {
+    private void resetInlineTranslationOutputs() {
         progressTranslation.setVisibility(View.GONE);
         layoutTranslationError.setVisibility(View.GONE);
-        tvTranslatedLanguageHeader.setVisibility(View.GONE);
-        tvTranslatedWord.setVisibility(View.GONE);
-        tvTranslatedMeaning.setVisibility(View.GONE);
+        tvInlineTranslatedWord.setVisibility(View.GONE);
+        tvInlineTranslatedMeaning.setVisibility(View.GONE);
+        tvInlineTranslatedExample.setVisibility(View.GONE);
     }
 
     private void fetchSelectedLanguageTranslation() {
@@ -315,13 +395,14 @@ public class DictionaryFragment extends Fragment {
 
         progressTranslation.setVisibility(View.VISIBLE);
         layoutTranslationError.setVisibility(View.GONE);
-        tvTranslatedLanguageHeader.setVisibility(View.GONE);
-        tvTranslatedWord.setVisibility(View.GONE);
-        tvTranslatedMeaning.setVisibility(View.GONE);
+        tvInlineTranslatedWord.setVisibility(View.GONE);
+        tvInlineTranslatedMeaning.setVisibility(View.GONE);
+        tvInlineTranslatedExample.setVisibility(View.GONE);
 
         dictionaryRepository.translateOnDemand(
                 currentWord.getWord(),
                 currentWord.getMeaning(),
+                currentWord.getExample(),
                 selectedLanguage,
                 new DictionaryRepository.TranslationCallback() {
                     @Override
@@ -336,24 +417,41 @@ public class DictionaryFragment extends Fragment {
                         progressTranslation.setVisibility(View.GONE);
                         layoutTranslationError.setVisibility(View.GONE);
 
-                        tvTranslatedLanguageHeader.setVisibility(View.VISIBLE);
-                        tvTranslatedLanguageHeader.setText(getString(
-                                R.string.dict_translate_header,
-                                result.getLanguage().getEnglishName(),
-                                result.getLanguage().getNativeName()
+                        String langName = result.getLanguage().getEnglishName();
+
+                        // Show translated word right next to English word
+                        tvInlineTranslatedWord.setVisibility(View.VISIBLE);
+                        tvInlineTranslatedWord.setText(getString(
+                                R.string.dict_translate_word_inline,
+                                langName,
+                                result.getTranslatedWord()
                         ));
+                        UiAnimations.pulsePop(tvInlineTranslatedWord);
 
-                        tvTranslatedWord.setVisibility(View.VISIBLE);
-                        tvTranslatedWord.setText(result.getTranslatedWord());
-
+                        // Show translated meaning right below English meaning
                         if (!TextUtils.isEmpty(result.getTranslatedMeaning())) {
-                            tvTranslatedMeaning.setVisibility(View.VISIBLE);
-                            tvTranslatedMeaning.setText(getString(
+                            tvInlineTranslatedMeaning.setVisibility(View.VISIBLE);
+                            tvInlineTranslatedMeaning.setText(getString(
                                     R.string.dict_translate_meaning_prefix,
+                                    langName,
                                     result.getTranslatedMeaning()
                             ));
+                            UiAnimations.animateCardEntrance(tvInlineTranslatedMeaning, 0);
                         } else {
-                            tvTranslatedMeaning.setVisibility(View.GONE);
+                            tvInlineTranslatedMeaning.setVisibility(View.GONE);
+                        }
+
+                        // Show translated real-life example right below English example
+                        if (!TextUtils.isEmpty(result.getTranslatedExample())) {
+                            tvInlineTranslatedExample.setVisibility(View.VISIBLE);
+                            tvInlineTranslatedExample.setText(getString(
+                                    R.string.dict_translate_example_prefix,
+                                    langName,
+                                    result.getTranslatedExample()
+                            ));
+                            UiAnimations.animateCardEntrance(tvInlineTranslatedExample, 1);
+                        } else {
+                            tvInlineTranslatedExample.setVisibility(View.GONE);
                         }
                     }
 

@@ -113,22 +113,45 @@
             </HorizontalScrollView>
         </LinearLayout>
 
-        <!-- Daily Challenge Banner -->
+        <!-- Daily Arena Challenge Banner with Level Progress -->
         <LinearLayout
+            android:id="@+id/cardPracticeHero"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
             android:background="@drawable/bg_hero_card"
             android:orientation="vertical"
-            android:padding="22dp">
+            android:padding="20dp">
 
-            <TextView
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/practice_hero_title"
-                android:textColor="@color/white"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/practice_hero_title"
+                    android:textColor="@color/white"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvPracticeLevelBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_pill_mint"
+                    android:paddingStart="10dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="3dp"
+                    android:textColor="@color/fluent_navy"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    tools:text="LVL 1 • Word Explorer" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/tvPracticeHeroStats"
@@ -137,18 +160,42 @@
                 android:layout_marginTop="6dp"
                 android:text="@string/practice_hero_stats_empty"
                 android:textColor="@color/fluent_white_muted"
-                android:textSize="14sp" />
+                android:textSize="13sp" />
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/progressPracticeXp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:max="100"
+                android:progress="0"
+                app:indicatorColor="@color/fluent_mint"
+                app:trackColor="@color/fluent_progress_track"
+                app:trackCornerRadius="6dp"
+                app:trackThickness="7dp" />
+
+            <TextView
+                android:id="@+id/tvPracticeXpText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/fluent_mint"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                tools:text="25 / 100 XP to Level 2" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnStartQuickQuiz"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="14dp"
                 android:text="@string/practice_hero_cta"
                 android:textColor="@color/fluent_navy"
                 android:textStyle="bold"
                 app:backgroundTint="@color/fluent_mint"
-                app:cornerRadius="14dp" />
+                app:cornerRadius="14dp"
+                app:icon="@drawable/ic_bolt"
+                app:iconTint="@color/fluent_navy" />
         </LinearLayout>
 
         <!-- Two Live Stat Cards -->
@@ -170,7 +217,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="15dp">
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -212,7 +259,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="15dp">
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -247,7 +294,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
+            android:layout_marginTop="20dp"
             android:layout_marginBottom="12dp"
             android:text="@string/practice_modes_title"
             android:textAppearance="@style/TextAppearance.FluentPath.SectionTitle" />
@@ -267,21 +314,21 @@
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:padding="18dp">
+                android:padding="16dp">
 
                 <ImageView
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:background="@drawable/bg_icon_circle_teal"
                     android:contentDescription="@string/mode_mcq_title"
-                    android:padding="11dp"
+                    android:padding="10dp"
                     android:src="@drawable/ic_quiz"
                     app:tint="@color/fluent_teal" />
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
+                    android:layout_marginStart="14dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
 
@@ -296,15 +343,29 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="3dp"
+                        android:layout_marginTop="2dp"
                         android:text="@string/mode_mcq_desc"
                         android:textColor="@color/fluent_text_secondary"
                         android:textSize="13sp" />
                 </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_pill_mint"
+                    android:paddingStart="8dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="3dp"
+                    android:text="@string/mode_xp_per_q"
+                    android:textColor="@color/fluent_navy"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Mode 2: Guess the Meaning -->
+        <!-- Mode 2: Guess the Word -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardGuessMeaning"
             style="@style/Widget.FluentPath.Card"
@@ -319,21 +380,21 @@
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:padding="18dp">
+                android:padding="16dp">
 
                 <ImageView
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:background="@drawable/bg_icon_circle_teal"
                     android:contentDescription="@string/mode_guess_title"
-                    android:padding="11dp"
+                    android:padding="10dp"
                     android:src="@drawable/ic_guess_meaning"
                     app:tint="@color/fluent_teal" />
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
+                    android:layout_marginStart="14dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
 
@@ -348,15 +409,29 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="3dp"
+                        android:layout_marginTop="2dp"
                         android:text="@string/mode_guess_desc"
                         android:textColor="@color/fluent_text_secondary"
                         android:textSize="13sp" />
                 </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_pill_mint"
+                    android:paddingStart="8dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="3dp"
+                    android:text="@string/mode_xp_per_q"
+                    android:textColor="@color/fluent_navy"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Mode 3: Flashcards -->
+        <!-- Mode 3: 3D Flip Flashcards -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardFlashcards"
             style="@style/Widget.FluentPath.Card"
@@ -371,21 +446,21 @@
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:padding="18dp">
+                android:padding="16dp">
 
                 <ImageView
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:background="@drawable/bg_icon_circle_teal"
                     android:contentDescription="@string/mode_flashcards_title"
-                    android:padding="11dp"
+                    android:padding="10dp"
                     android:src="@drawable/ic_flashcard"
                     app:tint="@color/fluent_teal" />
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
+                    android:layout_marginStart="14dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
 
@@ -400,11 +475,25 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="3dp"
+                        android:layout_marginTop="2dp"
                         android:text="@string/mode_flashcards_desc"
                         android:textColor="@color/fluent_text_secondary"
                         android:textSize="13sp" />
                 </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_pill_mint"
+                    android:paddingStart="8dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="3dp"
+                    android:text="@string/mode_xp_flashcard"
+                    android:textColor="@color/fluent_navy"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -423,21 +512,21 @@
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:padding="18dp">
+                android:padding="16dp">
 
                 <ImageView
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:background="@drawable/bg_icon_circle_teal"
                     android:contentDescription="@string/mode_fill_title"
-                    android:padding="11dp"
+                    android:padding="10dp"
                     android:src="@drawable/ic_fill_blank"
                     app:tint="@color/fluent_teal" />
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
+                    android:layout_marginStart="14dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
 
@@ -452,11 +541,25 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="3dp"
+                        android:layout_marginTop="2dp"
                         android:text="@string/mode_fill_desc"
                         android:textColor="@color/fluent_text_secondary"
                         android:textSize="13sp" />
                 </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_pill_mint"
+                    android:paddingStart="8dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="3dp"
+                    android:text="@string/mode_xp_per_q"
+                    android:textColor="@color/fluent_navy"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -475,21 +578,21 @@
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:padding="18dp">
+                android:padding="16dp">
 
                 <ImageView
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:background="@drawable/bg_icon_circle_teal"
                     android:contentDescription="@string/mode_match_title"
-                    android:padding="11dp"
+                    android:padding="10dp"
                     android:src="@drawable/ic_match"
                     app:tint="@color/fluent_teal" />
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
+                    android:layout_marginStart="14dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
 
@@ -504,15 +607,29 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="3dp"
+                        android:layout_marginTop="2dp"
                         android:text="@string/mode_match_desc"
                         android:textColor="@color/fluent_text_secondary"
                         android:textSize="13sp" />
                 </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_pill_mint"
+                    android:paddingStart="8dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="3dp"
+                    android:text="@string/mode_xp_match"
+                    android:textColor="@color/fluent_navy"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Mode 6: Sentence Building -->
+        <!-- Mode 6: Sentence Builder -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardSentenceBuild"
             style="@style/Widget.FluentPath.Card"
@@ -526,21 +643,21 @@
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:padding="18dp">
+                android:padding="16dp">
 
                 <ImageView
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:background="@drawable/bg_icon_circle_teal"
                     android:contentDescription="@string/mode_sentence_title"
-                    android:padding="11dp"
+                    android:padding="10dp"
                     android:src="@drawable/ic_sentence_build"
                     app:tint="@color/fluent_teal" />
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
+                    android:layout_marginStart="14dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
 
@@ -555,11 +672,25 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="3dp"
+                        android:layout_marginTop="2dp"
                         android:text="@string/mode_sentence_desc"
                         android:textColor="@color/fluent_text_secondary"
                         android:textSize="13sp" />
                 </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_pill_mint"
+                    android:paddingStart="8dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="3dp"
+                    android:text="@string/mode_xp_sentence"
+                    android:textColor="@color/fluent_navy"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

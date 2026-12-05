@@ -13,25 +13,33 @@ import androidx.fragment.app.Fragment;
 
 import com.ahsan.fluentpath.R;
 import com.ahsan.fluentpath.data.DailyVocabularyRepository;
+import com.ahsan.fluentpath.game.GameProgressManager;
 import com.ahsan.fluentpath.practice.PracticeMode;
 import com.ahsan.fluentpath.practice.PracticeProgressStore;
 import com.ahsan.fluentpath.practice.PracticeSource;
+import com.ahsan.fluentpath.util.UiAnimations;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 /**
- * Practice dashboard displaying live accuracy/streak stats, word pool selection,
- * and 6 interactive exercise modes backed by Room and SharedPreferences.
+ * Gamified Practice Arena displaying Level/XP progress, live accuracy/streak stats,
+ * word pool selection, and 6 animated XP-rewarding game modes.
  */
 public class PracticeFragment extends Fragment {
 
     private DailyVocabularyRepository repository;
     private PracticeProgressStore progressStore;
+    private GameProgressManager gameProgressManager;
 
+    private View cardPracticeHero;
     private TextView tvPracticeBadge;
+    private TextView tvPracticeLevelBadge;
     private TextView tvPracticeHeroStats;
+    private LinearProgressIndicator progressPracticeXp;
+    private TextView tvPracticeXpText;
     private TextView tvPracticeAccuracy;
     private TextView tvPracticeBestScore;
     private TextView tvPracticeStreak;
@@ -56,9 +64,14 @@ public class PracticeFragment extends Fragment {
 
         repository = new DailyVocabularyRepository(requireContext());
         progressStore = new PracticeProgressStore(requireContext());
+        gameProgressManager = new GameProgressManager(requireContext());
 
+        cardPracticeHero = view.findViewById(R.id.cardPracticeHero);
         tvPracticeBadge = view.findViewById(R.id.tvPracticeBadge);
+        tvPracticeLevelBadge = view.findViewById(R.id.tvPracticeLevelBadge);
         tvPracticeHeroStats = view.findViewById(R.id.tvPracticeHeroStats);
+        progressPracticeXp = view.findViewById(R.id.progressPracticeXp);
+        tvPracticeXpText = view.findViewById(R.id.tvPracticeXpText);
         tvPracticeAccuracy = view.findViewById(R.id.tvPracticeAccuracy);
         tvPracticeBestScore = view.findViewById(R.id.tvPracticeBestScore);
         tvPracticeStreak = view.findViewById(R.id.tvPracticeStreak);
@@ -95,6 +108,14 @@ public class PracticeFragment extends Fragment {
         cardFillBlank.setOnClickListener(v -> launchSession(PracticeMode.FILL_BLANK));
         cardWordMatch.setOnClickListener(v -> launchSession(PracticeMode.WORD_MATCH));
         cardSentenceBuild.setOnClickListener(v -> launchSession(PracticeMode.SENTENCE_BUILD));
+
+        UiAnimations.animateCardEntrance(cardPracticeHero, 0);
+        UiAnimations.animateCardEntrance(cardMcq, 1);
+        UiAnimations.animateCardEntrance(cardGuessMeaning, 2);
+        UiAnimations.animateCardEntrance(cardFlashcards, 3);
+        UiAnimations.animateCardEntrance(cardFillBlank, 4);
+        UiAnimations.animateCardEntrance(cardWordMatch, 5);
+        UiAnimations.animateCardEntrance(cardSentenceBuild, 6);
     }
 
     @Override
@@ -104,10 +125,24 @@ public class PracticeFragment extends Fragment {
     }
 
     private void refreshPracticeDashboard() {
+        GameProgressManager.GameSnapshot snap = gameProgressManager.getSnapshot();
+        tvPracticeLevelBadge.setText(getString(
+                R.string.game_level_pill,
+                snap.getLevel(),
+                snap.getRankTitle()
+        ));
+        progressPracticeXp.setMax(snap.getXpForNextLevel());
+        UiAnimations.animateProgressBar(progressPracticeXp, snap.getXpIntoLevel());
+        tvPracticeXpText.setText(getString(
+                R.string.game_xp_progress,
+                snap.getXpIntoLevel(),
+                snap.getXpForNextLevel(),
+                snap.getLevel() + 1
+        ));
+
         int quizzesCompleted = progressStore.getQuizzesCompleted();
         int overallAccuracy = progressStore.getOverallAccuracyPercent();
         int bestAccuracy = progressStore.getBestAccuracyPercent();
-        int flashcardsReviewed = progressStore.getFlashcardsReviewed();
 
         if (quizzesCompleted > 0) {
             tvPracticeBadge.setText(getString(R.string.practice_badge_live, quizzesCompleted));
@@ -115,7 +150,7 @@ public class PracticeFragment extends Fragment {
                     R.string.practice_hero_stats_live,
                     overallAccuracy,
                     bestAccuracy,
-                    flashcardsReviewed
+                    snap.getTotalXp()
             ));
             tvPracticeAccuracy.setText(getString(R.string.practice_stat_percent, overallAccuracy));
             tvPracticeBestScore.setText(getString(R.string.practice_stat_best, bestAccuracy));

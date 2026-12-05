@@ -16,7 +16,7 @@
         android:paddingEnd="20dp"
         android:paddingBottom="24dp">
 
-        <!-- Header -->
+        <!-- Header + App Guide Button -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -38,10 +38,75 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="3dp"
                     android:text="@string/home_subtitle"
                     android:textAppearance="@style/TextAppearance.FluentPath.PageSubtitle" />
             </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnOpenGuide"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="@string/home_guide_button"
+                android:textColor="@color/fluent_navy"
+                android:textSize="12sp"
+                app:cornerRadius="20dp"
+                app:icon="@drawable/ic_play_circle"
+                app:iconPadding="4dp"
+                app:iconSize="16dp"
+                app:iconTint="@color/fluent_teal"
+                app:strokeColor="@color/fluent_teal" />
+        </LinearLayout>
+
+        <!-- Floating XP Toast + Date/Level Strip -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvHomeLevelPill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_pill_mint"
+                android:paddingStart="12dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="4dp"
+                android:textColor="@color/fluent_navy"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                tools:text="LVL 1 • Word Explorer" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/tvHomeFloatingXp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_pill_mint"
+                android:paddingStart="10dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="4dp"
+                android:textColor="@color/fluent_navy"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="+15 XP!"
+                tools:visibility="visible" />
 
             <TextView
                 android:id="@+id/tvDailyDateBadge"
@@ -49,63 +114,105 @@
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_pill_teal_soft"
                 android:paddingStart="12dp"
-                android:paddingTop="5dp"
+                android:paddingTop="4dp"
                 android:paddingEnd="12dp"
-                android:paddingBottom="5dp"
+                android:paddingBottom="4dp"
                 android:text="@string/badge_daily_set"
                 android:textColor="@color/fluent_teal"
                 android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Hero Daily Progress Card -->
+        <!-- Gamified Hero Card (XP Level + Daily Progress) -->
         <LinearLayout
+            android:id="@+id/cardHomeHero"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="12dp"
             android:background="@drawable/bg_hero_card"
             android:orientation="vertical"
-            android:padding="22dp">
+            android:padding="20dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/home_hero_title"
+                    android:textColor="@color/white"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvHomeTotalXp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/fluent_mint"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    tools:text="45 XP Total" />
+            </LinearLayout>
 
             <TextView
+                android:id="@+id/tvHomeXpProgress"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/home_hero_title"
-                android:textColor="@color/white"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="4dp"
+                android:textColor="@color/fluent_white_muted"
+                android:textSize="12sp"
+                tools:text="45 / 100 XP to Level 2" />
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/progressHomeXp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:max="100"
+                android:progress="0"
+                app:indicatorColor="@color/fluent_mint"
+                app:trackColor="@color/fluent_progress_track"
+                app:trackCornerRadius="6dp"
+                app:trackThickness="7dp" />
 
             <TextView
                 android:id="@+id/tvHeroProgress"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:textColor="@color/fluent_white_muted"
-                android:textSize="14sp"
+                android:layout_marginTop="14dp"
+                android:textColor="@color/white"
+                android:textSize="13sp"
+                android:textStyle="bold"
                 tools:text="0 of 10 words learned today" />
 
             <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:id="@+id/progressDaily"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="6dp"
                 android:max="10"
                 android:progress="0"
-                app:indicatorColor="@color/fluent_mint"
+                app:indicatorColor="@color/white"
                 app:trackColor="@color/fluent_progress_track"
                 app:trackCornerRadius="6dp"
-                app:trackThickness="8dp" />
+                app:trackThickness="7dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnHeroPractice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="14dp"
                 android:text="@string/home_hero_cta"
                 android:textColor="@color/fluent_navy"
                 android:textStyle="bold"
                 app:backgroundTint="@color/fluent_mint"
-                app:cornerRadius="14dp" />
+                app:cornerRadius="14dp"
+                app:icon="@drawable/ic_bolt"
+                app:iconTint="@color/fluent_navy" />
         </LinearLayout>
 
         <!-- Two Summary Cards -->
@@ -128,7 +235,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:padding="16dp">
+                    android:padding="15dp">
 
                     <ImageView
                         android:layout_width="36dp"
@@ -176,7 +283,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:padding="16dp">
+                    android:padding="15dp">
 
                     <ImageView
                         android:layout_width="36dp"
@@ -212,6 +319,163 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
+
+        <!-- Daily Quests Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardDailyQuests"
+            style="@style/Widget.FluentPath.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/quests_card_title"
+                        android:textColor="@color/fluent_navy"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvQuestsBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_pill_teal_soft"
+                        android:paddingStart="10dp"
+                        android:paddingTop="3dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="3dp"
+                        android:textColor="@color/fluent_teal"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        tools:text="0 / 3 Done" />
+                </LinearLayout>
+
+                <!-- Quest 1 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/quest_words_title"
+                        android:textColor="@color/fluent_text_primary"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/tvQuestWordsStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/fluent_teal"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        tools:text="1/3 • +30 XP" />
+                </LinearLayout>
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/progressQuestWords"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:max="3"
+                    app:indicatorColor="@color/fluent_teal"
+                    app:trackColor="@color/fluent_teal_soft"
+                    app:trackCornerRadius="4dp"
+                    app:trackThickness="5dp" />
+
+                <!-- Quest 2 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/quest_lookups_title"
+                        android:textColor="@color/fluent_text_primary"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/tvQuestLookupsStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/fluent_teal"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        tools:text="0/2 • +20 XP" />
+                </LinearLayout>
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/progressQuestLookups"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:max="2"
+                    app:indicatorColor="@color/fluent_teal"
+                    app:trackColor="@color/fluent_teal_soft"
+                    app:trackCornerRadius="4dp"
+                    app:trackThickness="5dp" />
+
+                <!-- Quest 3 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/quest_games_title"
+                        android:textColor="@color/fluent_text_primary"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/tvQuestGamesStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/fluent_teal"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        tools:text="0/1 • +30 XP" />
+                </LinearLayout>
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/progressQuestGames"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:max="1"
+                    app:indicatorColor="@color/fluent_teal"
+                    app:trackColor="@color/fluent_teal_soft"
+                    app:trackCornerRadius="4dp"
+                    app:trackThickness="5dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- Daily Reminder Card -->
         <com.google.android.material.card.MaterialCardView
@@ -307,17 +571,30 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:layout_marginBottom="12dp"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="10dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <TextView
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/home_section_today"
-                android:textAppearance="@style/TextAppearance.FluentPath.SectionTitle" />
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_section_today"
+                    android:textAppearance="@style/TextAppearance.FluentPath.SectionTitle" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_daily_fresh_note"
+                    android:textColor="@color/fluent_text_muted"
+                    android:textSize="11sp" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/tvDailyCountBadge"
