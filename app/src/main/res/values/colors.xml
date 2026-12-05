@@ -11,6 +11,8 @@
     <!-- Supporting UI Tokens -->
     <color name="fluent_amber_soft">#FFF4E0</color>
     <color name="fluent_amber_text">#9A5B00</color>
+    <color name="fluent_error_soft">#FDECEC</color>
+    <color name="fluent_error_text">#B3261E</color>
     <color name="fluent_text_primary">#173B43</color>
     <color name="fluent_text_secondary">#52666B</color>
     <color name="fluent_text_muted">#7A8D92</color>

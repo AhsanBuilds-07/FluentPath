@@ -9,6 +9,8 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
+import com.ahsan.fluentpath.reminder.DailyReminderNotificationHelper;
+import com.ahsan.fluentpath.reminder.DailyReminderScheduler;
 import com.ahsan.fluentpath.ui.dictionary.DictionaryFragment;
 import com.ahsan.fluentpath.ui.home.HomeFragment;
 import com.ahsan.fluentpath.ui.mywords.MyWordsFragment;
@@ -27,6 +29,9 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
+
+        DailyReminderNotificationHelper.ensureNotificationChannel(this);
+        DailyReminderScheduler.ensureDailyWordSyncScheduled(this);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.fragmentContainer), (view, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());

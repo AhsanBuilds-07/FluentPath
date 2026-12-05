@@ -56,7 +56,7 @@ Dependencies are introduced **only when needed** by the active development phase
 | **Navigation** | `BottomNavigationView` + Java `FragmentManager` | Configured (Phase 1) |
 | **Local Database** | Room Database (`2.8.5`) | Configured (Phase 3) |
 | **API Integration** | Retrofit (`3.0.0`) + Gson Converter | Configured (Phase 4) |
-| **Background Tasks** | WorkManager | Planned (Phase 6) |
+| **Background Tasks** | WorkManager (`2.12.0`) | Configured (Phase 6) |
 | **Local Preferences** | `SharedPreferences` (streak & migration flag) | Configured (Phase 2) |
 
 ---
@@ -87,7 +87,7 @@ Dependencies are introduced **only when needed** by the active development phase
 
 ## Project Structure
 
-### Current Structure (Phase 4)
+### Current Structure (Phase 6)
 
 ```text
 FluentPath/
@@ -96,7 +96,7 @@ FluentPath/
 │   ├── proguard-rules.pro                        # Release shrinking rules
 │   └── src/
 │       ├── main/
-│       │   ├── AndroidManifest.xml               # App metadata, INTERNET permission & MainActivity
+│       │   ├── AndroidManifest.xml               # App metadata, INTERNET & POST_NOTIFICATIONS permissions
 │       │   ├── java/com/ahsan/fluentpath/
 │       │   │   ├── MainActivity.java             # BottomNavigationView + Fragment host
 │       │   │   ├── data/
@@ -119,6 +119,18 @@ FluentPath/
 │       │   │   │   └── VocabularyBank.java       # 30 curated intermediate everyday words
 │       │   │   ├── model/
 │       │   │   │   └── Word.java                 # Core Word data model with status flags
+│       │   │   ├── practice/
+│       │   │   │   ├── MatchRound.java           # Word Matching round model
+│       │   │   │   ├── PracticeMode.java         # Quiz/flashcard exercise modes enum
+│       │   │   │   ├── PracticeProgressStore.java # Quiz accuracy & best score SharedPreferences
+│       │   │   │   ├── PracticeSource.java       # Today's 10 / Revision / All Unlocked enum
+│       │   │   │   ├── QuizGenerator.java        # Pure Java generator for quizzes & matching
+│       │   │   │   └── QuizQuestion.java         # Immutable quiz question model
+│       │   │   ├── reminder/
+│       │   │   │   ├── DailyReminderNotificationHelper.java # Notification channel & builder
+│       │   │   │   ├── DailyReminderScheduler.java # WorkManager daily sync & reminder scheduling
+│       │   │   │   ├── DailyVocabularyWorker.java # Background daily word sync & reminder worker
+│       │   │   │   └── ReminderPreferences.java  # Reminder time/toggle SharedPreferences & delay math
 │       │   │   ├── ui/
 │       │   │   │   ├── adapter/
 │       │   │   │   │   └── WordAdapter.java      # Reusable RecyclerView word card adapter
@@ -131,19 +143,26 @@ FluentPath/
 │       │   │   │   ├── mywords/
 │       │   │   │   │   └── MyWordsFragment.java  # Unlocked, saved, difficult & learned words
 │       │   │   │   └── practice/
-│       │   │   │       └── PracticeFragment.java # Practice & quiz modes UI (Phase 5)
+│       │   │   │       ├── PracticeFragment.java # Practice dashboard & live stats
+│       │   │   │       └── PracticeSessionActivity.java # Interactive quiz & flashcard host
 │       │   │   └── util/
 │       │   │       └── PronunciationHelper.java  # Android TextToSpeech audio wrapper
 │       │   └── res/
 │       │       ├── drawable/                     # Vector icons, pill shapes, hero gradient
 │       │       ├── layout/
 │       │       │   ├── activity_main.xml         # FragmentContainerView + BottomNavigationView
+│       │       │   ├── activity_practice_session.xml # Session header + ViewStub panels
 │       │       │   ├── bottom_sheet_word_detail.xml # Word detail modal bottom sheet
 │       │       │   ├── fragment_home.xml
 │       │       │   ├── fragment_dictionary.xml
 │       │       │   ├── fragment_my_words.xml
 │       │       │   ├── fragment_practice.xml
-│       │       │   └── item_word_card.xml        # Reusable Material 3 word card
+│       │       │   ├── item_word_card.xml        # Reusable Material 3 word card
+│       │       │   ├── layout_practice_choice.xml # MCQ / Guess / Fill-Blank panel
+│       │       │   ├── layout_practice_flashcards.xml # Flippable flashcard panel
+│       │       │   ├── layout_practice_match.xml # Two-column Word Matching panel
+│       │       │   ├── layout_practice_sentence.xml # Sentence Building chip panel
+│       │       │   └── layout_practice_summary.xml # Session results summary panel
 │       │       ├── menu/
 │       │       │   └── bottom_nav_menu.xml       # 4-tab bottom navigation items
 │       │       ├── mipmap-*/                     # App launcher icons
@@ -156,7 +175,9 @@ FluentPath/
 │       ├── test/java/com/ahsan/fluentpath/
 │       │   ├── DailyWordSelectorTest.java        # Unit tests for daily selection & cycle reset
 │       │   ├── DictionaryEntryMapperTest.java    # Unit tests for API DTO mapping & 12 languages
-│       │   └── ExampleUnitTest.java              # Local JVM unit test
+│       │   ├── ExampleUnitTest.java              # Local JVM unit test
+│       │   ├── QuizGeneratorTest.java            # Unit tests for all quiz & match generators
+│       │   └── ReminderPreferencesTest.java      # Unit tests for reminder formatting & delay math
 │       └── androidTest/java/com/ahsan/fluentpath/
 │           ├── ExampleInstrumentedTest.java      # On-device instrumentation test
 │           └── VocabularyDatabaseTest.java       # Room database persistence & filter tests
@@ -183,8 +204,8 @@ See [PROJECT_ROADMAP.md](PROJECT_ROADMAP.md) for detailed phase tasks and curren
 - **Phase 2:** Daily vocabulary functionality *(Completed)*
 - **Phase 3:** Room database and vocabulary history *(Completed)*
 - **Phase 4:** Smart dictionary and multilingual translation *(Completed)*
-- **Phase 5:** Quizzes, revision and progress tracking
-- **Phase 6:** Daily reminders and notifications
+- **Phase 5:** Quizzes, revision and progress tracking *(Completed)*
+- **Phase 6:** Daily reminders and notifications *(Completed)*
 - **Phase 7:** AI English tutor
 - **Phase 8:** Speaking and pronunciation practice
 - **Phase 9:** Testing, optimization and APK generation

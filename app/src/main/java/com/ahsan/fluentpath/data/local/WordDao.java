@@ -43,6 +43,12 @@ public interface WordDao {
     @Query("SELECT COUNT(*) FROM words WHERE bookmarked = 1")
     int getBookmarkedCount();
 
+    @Query("SELECT COUNT(*) FROM words WHERE learned = 1")
+    int getTotalLearnedCount();
+
+    @Query("SELECT * FROM words WHERE bookmarked = 1 OR difficult = 1 ORDER BY difficult DESC, word ASC")
+    List<WordEntity> getRevisionWords();
+
     @Query("SELECT COUNT(*) FROM words w "
             + "INNER JOIN daily_words d ON w.id = d.word_id "
             + "WHERE d.assigned_date = :date AND w.learned = 1")

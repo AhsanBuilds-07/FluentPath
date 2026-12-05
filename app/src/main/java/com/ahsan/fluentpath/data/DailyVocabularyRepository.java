@@ -11,6 +11,7 @@ import com.ahsan.fluentpath.data.local.FluentPathDatabase;
 import com.ahsan.fluentpath.data.local.WordDao;
 import com.ahsan.fluentpath.data.local.WordEntity;
 import com.ahsan.fluentpath.model.Word;
+import com.ahsan.fluentpath.practice.PracticeSource;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -126,6 +127,58 @@ public class DailyVocabularyRepository {
         }
     }
 
+    public static class PracticeOverviewData {
+        private final int streakDays;
+        private final int totalLearnedCount;
+        private final int revisionWordCount;
+
+        public PracticeOverviewData(int streakDays, int totalLearnedCount, int revisionWordCount) {
+            this.streakDays = streakDays;
+            this.totalLearnedCount = totalLearnedCount;
+            this.revisionWordCount = revisionWordCount;
+        }
+
+        public int getStreakDays() {
+            return streakDays;
+        }
+
+        public int getTotalLearnedCount() {
+            return totalLearnedCount;
+        }
+
+        public int getRevisionWordCount() {
+            return revisionWordCount;
+        }
+    }
+
+    public static class PracticePoolData {
+        private final List<Word> words;
+        private final List<Word> distractorBank;
+        private final boolean usedFallbackToToday;
+
+        public PracticePoolData(
+                List<Word> words,
+                List<Word> distractorBank,
+                boolean usedFallbackToToday
+        ) {
+            this.words = words;
+            this.distractorBank = distractorBank;
+            this.usedFallbackToToday = usedFallbackToToday;
+        }
+
+        public List<Word> getWords() {
+            return words;
+        }
+
+        public List<Word> getDistractorBank() {
+            return distractorBank;
+        }
+
+        public boolean isUsedFallbackToToday() {
+            return usedFallbackToToday;
+        }
+    }
+
     private final SharedPreferences prefs;
     private final FluentPathDatabase database;
     private final WordDao wordDao;
@@ -224,9 +277,63 @@ public class DailyVocabularyRepository {
         });
     }
 
+    public void loadPracticeOverview(Callback<PracticeOverviewData> callback) {
+        executor.execute(() -> {
+            ensureInitializedSync();
+            int streakDays = prefs.getInt(KEY_STREAK_DAYS, 0);
+            int totalLearned = wordDao.getTotalLearnedCount();
+            int revisionCount = wordDao.getRevisionWords().size();
+            postResult(callback, new PracticeOverviewData(streakDays, totalLearned, revisionCount));
+        });
+    }
+
+    public void loadPracticePool(PracticeSource source, Callback<PracticePoolData> callback) {
+        executor.execute(() -> {
+            ensureInitializedSync();
+            String todayDate = getTodayDateString();
+            List<Word> distractorBank = toWordModels(wordDao.getAllWords());
+
+            List<Word> words;
+            boolean usedFallback = false;
+            if (source == PracticeSource.REVISION) {
+                words = toWordModels(wordDao.getRevisionWords());
+                if (words.isEmpty()) {
+                    words = toWordModels(wordDao.getWordsForDate(todayDate));
+                    usedFallback = true;
+                }
+            } else if (source == PracticeSource.ALL_UNLOCKED) {
+                words = toWordModels(wordDao.queryHistoryWords(null, false, false, false, ""));
+                if (words.isEmpty()) {
+                    words = toWordModels(wordDao.getWordsForDate(todayDate));
+                    usedFallback = true;
+                }
+            } else {
+                words = toWordModels(wordDao.getWordsForDate(todayDate));
+            }
+
+            postResult(callback, new PracticePoolData(words, distractorBank, usedFallback));
+        });
+    }
+
+    public void recordPracticeActivity(Callback<Integer> callback) {
+        executor.execute(() -> {
+            updateDailyStreak();
+            int streakDays = prefs.getInt(KEY_STREAK_DAYS, 0);
+            postResult(callback, streakDays);
+        });
+    }
+
     public String getTodayDateString() {
         SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
         return formatter.format(new Date());
+    }
+
+    /**
+     * Synchronously ensures today's 10-word set is generated in Room and returns dashboard summary.
+     * Intended for background WorkManager workers.
+     */
+    public HomeDashboardData prepareDailyWordsSync() {
+        return loadHomeDashboardSync();
     }
 
     HomeDashboardData loadHomeDashboardSync() {

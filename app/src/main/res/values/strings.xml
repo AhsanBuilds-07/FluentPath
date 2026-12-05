@@ -102,17 +102,104 @@
     <!-- Practice Screen -->
     <string name="practice_title">Practice &amp; Quizzes</string>
     <string name="practice_subtitle">Test your understanding and strengthen long-term memory.</string>
+    <string name="practice_badge_live">%d Quizzes Done</string>
+    <string name="practice_badge_new">Ready to Practice</string>
+    <string name="practice_source_label">Word Pool:</string>
+    <string name="practice_source_today">Today\'s 10</string>
+    <string name="practice_source_revision">Revision (%d)</string>
+    <string name="practice_source_revision_empty">Revision</string>
+    <string name="practice_source_all">All Unlocked</string>
     <string name="practice_hero_title">Daily Revision Challenge</string>
-    <string name="practice_hero_stats" formatted="false">85% Sample Accuracy • 10 Questions</string>
-    <string name="practice_hero_cta">Start Quick Quiz</string>
+    <string name="practice_hero_stats_live">%1$d%% Overall Accuracy • %2$d%% Best • %3$d Flashcards</string>
+    <string name="practice_hero_stats_empty">Take your first quiz to start tracking accuracy</string>
+    <string name="practice_hero_cta">Start Quick Mix</string>
+    <string name="practice_stat_accuracy">Overall Accuracy</string>
+    <string name="practice_stat_best">Best: %d%%</string>
+    <string name="practice_stat_best_none" formatted="false">Best: --%</string>
+    <string name="practice_stat_percent">%d%%</string>
+    <string name="practice_stat_percent_empty" formatted="false">--%</string>
+    <string name="practice_stat_streak_title">Learning Streak</string>
+    <string name="practice_stat_learned_sub">%d Words Learned Total</string>
     <string name="practice_modes_title">Exercise Modes</string>
     <string name="mode_mcq_title">Multiple Choice</string>
-    <string name="mode_mcq_desc">Pick the correct simple meaning from four options.</string>
+    <string name="mode_mcq_desc">See a word and pick its correct simple English meaning.</string>
+    <string name="mode_guess_title">Guess the Meaning</string>
+    <string name="mode_guess_desc">Read a meaning and find the matching English word.</string>
     <string name="mode_flashcards_title">Flashcards</string>
-    <string name="mode_flashcards_desc">Flip through daily and bookmarked words quickly.</string>
+    <string name="mode_flashcards_desc">Flip cards, hear audio, and mark Learned or Difficult.</string>
     <string name="mode_fill_title">Fill in the Blanks</string>
     <string name="mode_fill_desc">Complete real-life sentences using the right word.</string>
     <string name="mode_match_title">Word Matching</string>
-    <string name="mode_match_desc">Connect vocabulary words with their matching meanings.</string>
-    <string name="preview_practice_msg">Interactive quizzes &amp; scoring will be built in Phase 5.</string>
+    <string name="mode_match_desc">Match vocabulary words to their meanings in rounds.</string>
+    <string name="mode_sentence_title">Sentence Building</string>
+    <string name="mode_sentence_desc">Tap shuffled word tiles in order to build a sentence.</string>
+
+    <!-- Practice Session Activity -->
+    <string name="cd_close_session">Close practice session</string>
+    <string name="practice_session_progress">%1$d / %2$d</string>
+    <string name="practice_session_score">Score: %d</string>
+    <string name="practice_round_progress">Round %1$d of %2$d</string>
+    <string name="practice_fallback_revision">No bookmarked or difficult words yet — practicing Today\'s 10 instead.</string>
+    <string name="practice_fallback_empty">No words available to practice yet.</string>
+    <string name="practice_type_mcq">MULTIPLE CHOICE — Pick the meaning</string>
+    <string name="practice_type_guess">GUESS THE WORD — Match the meaning</string>
+    <string name="practice_type_fill">FILL IN THE BLANK — Complete the sentence</string>
+    <string name="practice_feedback_correct">Correct! Well done.</string>
+    <string name="practice_feedback_wrong">Not quite — correct answer: %s</string>
+    <string name="practice_next_question">Next Question</string>
+    <string name="practice_finish_session">View Results</string>
+
+    <!-- Flashcards -->
+    <string name="flashcard_front_badge">FRONT • TAP TO FLIP</string>
+    <string name="flashcard_back_badge">BACK • MEANING &amp; EXAMPLE</string>
+    <string name="flashcard_tap_reveal">Tap card to reveal meaning &amp; example</string>
+    <string name="flashcard_flip">Flip Card</string>
+    <string name="flashcard_needs_review">Needs Review</string>
+    <string name="flashcard_got_it">Got It!</string>
+    <string name="flashcard_synonyms_line">Synonyms: %s</string>
+    <string name="flashcard_phrases_line">Common Phrases: %s</string>
+
+    <!-- Word Matching -->
+    <string name="match_instruction">Tap a word on the left, then tap its matching meaning on the right.</string>
+    <string name="match_mistakes">Mistakes: %d</string>
+    <string name="match_round_complete">Round complete! Moving on…</string>
+
+    <!-- Sentence Building -->
+    <string name="sentence_instruction">Tap words from the bank below to rebuild the example sentence:</string>
+    <string name="sentence_your_answer">Your Sentence</string>
+    <string name="sentence_word_bank">Word Bank</string>
+    <string name="sentence_placeholder">Tap word chips below to build the sentence…</string>
+    <string name="sentence_clear">Clear</string>
+    <string name="sentence_hint">Hint</string>
+    <string name="sentence_check">Check Sentence</string>
+    <string name="sentence_feedback_correct">Perfect sentence! Listen or continue.</string>
+    <string name="sentence_feedback_wrong">Correct sentence: %s</string>
+
+    <!-- Session Summary -->
+    <string name="summary_title">Session Complete!</string>
+    <string name="summary_subtitle_quiz">Great job practicing your vocabulary today.</string>
+    <string name="summary_subtitle_flashcards">You reviewed %d flashcards in this session.</string>
+    <string name="summary_score_label">Score</string>
+    <string name="summary_accuracy_label">Accuracy</string>
+    <string name="summary_streak_label">Current Streak</string>
+    <string name="summary_practice_again">Practice Again</string>
+    <string name="summary_back_to_practice">Back to Practice</string>
+
+    <!-- Daily Reminders & Notifications (Phase 6) -->
+    <string name="reminder_card_title">Daily Study Reminder</string>
+    <string name="reminder_status_on">Daily at %s • Active</string>
+    <string name="reminder_status_off">Scheduled for %s • Off</string>
+    <string name="reminder_change_time">Change Time</string>
+    <string name="reminder_test_now">Send Test</string>
+    <string name="reminder_picker_title">Choose Daily Reminder Time</string>
+    <string name="reminder_enabled_msg">Daily reminder scheduled for %s.</string>
+    <string name="reminder_disabled_msg">Daily study reminders paused.</string>
+    <string name="reminder_test_sent_msg">Sending test reminder notification…</string>
+    <string name="reminder_permission_denied_msg">Notification permission is needed to send daily reminders.</string>
+    <string name="reminder_channel_name">Daily Vocabulary Reminders</string>
+    <string name="reminder_channel_desc">Reminds you at your chosen time to review today\'s 10 English words.</string>
+    <string name="reminder_notif_title">Time for your 10 daily words!</string>
+    <string name="reminder_notif_body_word">Featured word: %1$s • %2$d words left to learn today.</string>
+    <string name="reminder_notif_body_generic">You have %d words left to review today. Keep your streak alive!</string>
+    <string name="reminder_notif_body_done">You finished today\'s 10 words! Tap to try a quick quiz.</string>
 </resources>

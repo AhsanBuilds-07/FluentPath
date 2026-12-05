@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rootSession"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!-- Top Session Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="10dp">
+
+        <ImageButton
+            android:id="@+id/btnCloseSession"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_close_session"
+            android:padding="8dp"
+            android:src="@drawable/ic_close"
+            app:tint="@color/fluent_navy" />
+
+        <TextView
+            android:id="@+id/tvSessionModeTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/fluent_navy"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            tools:text="Multiple Choice" />
+
+        <TextView
+            android:id="@+id/tvSessionProgress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:textColor="@color/fluent_text_secondary"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            tools:text="1 / 10" />
+
+        <TextView
+            android:id="@+id/tvSessionScore"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_pill_teal_soft"
+            android:paddingStart="10dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="4dp"
+            android:textColor="@color/fluent_teal"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            tools:text="Score: 0" />
+    </LinearLayout>
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/progressSession"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:max="100"
+        android:progress="10"
+        app:indicatorColor="@color/fluent_teal"
+        app:trackColor="@color/fluent_outline"
+        app:trackCornerRadius="4dp"
+        app:trackThickness="6dp" />
+
+    <!-- Scrollable Session Workspace with lazy ViewStub panels -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <ViewStub
+                android:id="@+id/stubChoiceQuiz"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inflatedId="@+id/layoutChoiceQuiz"
+                android:layout="@layout/layout_practice_choice" />
+
+            <ViewStub
+                android:id="@+id/stubFlashcards"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inflatedId="@+id/layoutFlashcards"
+                android:layout="@layout/layout_practice_flashcards" />
+
+            <ViewStub
+                android:id="@+id/stubWordMatch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inflatedId="@+id/layoutWordMatch"
+                android:layout="@layout/layout_practice_match" />
+
+            <ViewStub
+                android:id="@+id/stubSentenceBuild"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inflatedId="@+id/layoutSentenceBuild"
+                android:layout="@layout/layout_practice_sentence" />
+
+            <ViewStub
+                android:id="@+id/stubSessionSummary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inflatedId="@+id/layoutSessionSummary"
+                android:layout="@layout/layout_practice_summary" />
+        </LinearLayout>
+    </ScrollView>
+
+</LinearLayout>

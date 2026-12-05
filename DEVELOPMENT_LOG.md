@@ -207,3 +207,75 @@ A chronological record of project milestones, technical decisions, files changed
 ### Next Steps
 - Review and commit Phase 4 changes to GitHub.
 - Begin **Phase 5: Quizzes, Revision and Progress Tracking** upon approval.
+
+---
+
+## Phase 5: Quizzes, Revision and Progress Tracking
+
+**Date:** 2026-12-05  
+**Status:** Completed (Pending Git commit & Phase 6 approval)  
+**Suggested Commit:** `feat: implement Phase 5 quizzes, flashcards, and progress tracking`
+
+### What Was Implemented
+1. **Pure Java Quiz Engine (`com.ahsan.fluentpath.practice`):**
+   - Created `PracticeMode`, `PracticeSource`, `QuizQuestion`, `MatchRound`, `QuizGenerator`, and `PracticeProgressStore`.
+   - `QuizGenerator` builds randomized **MCQ**, **Guess the Meaning**, **Fill in the Blanks** (via `maskWordInExample`), **Sentence Building** (via `tokenizeSentence`), **Quick Mix**, and multi-round **Word Matching** exercises.
+2. **Room Revision Pool & Streak Integration:**
+   - Extended `WordDao` (`getTotalLearnedCount`, `getRevisionWords`) and `DailyVocabularyRepository` (`loadPracticeOverview`, `loadPracticePool`, `recordPracticeActivity`) so completing quizzes or flashcards updates the shared daily streak.
+3. **Practice Dashboard & Session Activity:**
+   - Upgraded `fragment_practice.xml` and `PracticeFragment.java` with live accuracy/best/streak/learned stats, a Word Pool selector (`Today's 10`, `Revision`, `All Unlocked`), **Start Quick Mix**, and 6 exercise cards.
+   - Created `activity_practice_session.xml` (using lazy `ViewStub` panels `layout_practice_*.xml`) and `PracticeSessionActivity.java` hosting all quiz types, interactive Flashcards (flip, TTS audio, Needs Review -> Difficult, Got It -> Learned), Word Matching, index-tracked Sentence Building (Clear + Hint + Check + TTS), and Session Summary.
+4. **Verification:**
+   - Added `QuizGeneratorTest.java` (6 JVM tests covering MCQ, Guess Meaning, Fill Blank masking across all 30 words, Sentence Building token preservation, Quick Mix variety, and Word Matching rounds).
+   - Verified `./gradlew assembleDebug testDebugUnitTest lintDebug` (`12 passed, 0 failed`, zero lint errors).
+
+### Important Technical Decisions
+- Split `activity_practice_session.xml` into 5 lazy `ViewStub` layout panels (`layout_practice_choice.xml`, `layout_practice_flashcards.xml`, `layout_practice_match.xml`, `layout_practice_sentence.xml`, `layout_practice_summary.xml`) to avoid `TooManyViews` inflation overhead and keep each mode's XML modular.
+- Tracked Sentence Building answer chips by **bank index** (`placedBankIndices`) rather than raw word string so sentences with duplicate words (such as `"the"` or `"a"`) move reliably between the bank and answer box.
+
+### What I Learned
+- How `ViewStub` defers inflating inactive UI panels until they are actually needed.
+- Why tracking list indices avoids subtle bugs with duplicate tokens in interactive word-tile exercises.
+- How `SharedPreferences` (`PracticeProgressStore`) and Room (`WordDao`) combine cleanly to track both session accuracy and long-term word mastery.
+
+### Next Steps
+- Test Phase 5 and Phase 6 on the Android emulator.
+- Proceed to **Phase 6: Daily Reminders and Notifications**.
+
+---
+
+## Phase 6: Daily Reminders and Notifications
+
+**Date:** 2026-12-05  
+**Status:** Completed (Pending Git commit & Phase 7 approval)  
+**Suggested Commit:** `feat: implement Phase 6 WorkManager daily reminders and notifications`
+
+### What Was Implemented
+1. **WorkManager & Permissions:**
+   - Added `androidx.work:work-runtime:2.12.0` in `gradle/libs.versions.toml` and `app/build.gradle`.
+   - Added `<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />` in `AndroidManifest.xml`.
+2. **Reminder Infrastructure (`com.ahsan.fluentpath.reminder`):**
+   - Created `ReminderPreferences.java` to persist reminder enabled state and chosen `hour:minute` in `SharedPreferences`, plus pure Java `calculateInitialDelayMillis(...)` and `formatTimeDisplay(...)`.
+   - Created `DailyReminderNotificationHelper.java` to register the `fluentpath_daily_reminder` notification channel, verify Android 13+ `POST_NOTIFICATIONS` permission, and build daily vocabulary reminder notifications with a `PendingIntent` opening `MainActivity`.
+   - Created `DailyVocabularyWorker.java` (WorkManager `Worker`) calling `DailyVocabularyRepository.prepareDailyWordsSync()` to ensure today's 10 words exist in Room and optionally posting the reminder notification.
+   - Created `DailyReminderScheduler.java` to schedule silent daily word sync (`WORK_DAILY_WORD_SYNC`) and timed daily reminders (`WORK_DAILY_REMINDER`), cancel reminders, or trigger an immediate test notification.
+3. **Home Screen Reminder UI & Android 13+ Runtime Permission:**
+   - Added `ic_notifications.xml` and the **Daily Study Reminder** card to `fragment_home.xml` (`MaterialSwitch`, status subtitle, **Send Test**, and **Change Time**).
+   - Updated `HomeFragment.java` with `MaterialTimePicker` (12-hour clock) and `ActivityResultContracts.RequestPermission()` for Android 13+ notification permission.
+   - Updated `MainActivity.java` to ensure the notification channel and background daily word sync are initialized on launch.
+4. **Verification:**
+   - Added `ReminderPreferencesTest.java` (3 JVM unit tests).
+   - Verified `./gradlew assembleDebug testDebugUnitTest lintDebug` (`15 passed, 0 failed`, zero lint errors).
+   - Tested live on `Medium_Phone_API_37.0` emulator (`emulator-5554`): verified `MaterialTimePicker`, reminder switch toggle, `DailyVocabularyWorker` posting real notification on channel `fluentpath_daily_reminder`, MCQ quiz flow, and Flashcards updating Room streak/learned stats.
+
+### Important Technical Decisions
+- Separated `WORK_DAILY_WORD_SYNC` (silent daily Room preparation) from `WORK_DAILY_REMINDER` (timed notification at the user's chosen hour/minute) so daily word sets stay ready in the background even if the user pauses notifications.
+- Used Material 3 `MaterialTimePicker` and `ActivityResultContracts.RequestPermission()` for modern Android 13+ permission handling without deprecated `startActivityForResult`.
+
+### What I Learned
+- How WorkManager `PeriodicWorkRequest` + `ExistingPeriodicWorkPolicy.UPDATE` reschedules timed daily work cleanly when the user picks a new reminder time.
+- Why Android 13+ (API 33+) requires both `<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />` in the manifest and a runtime permission check before posting notifications.
+
+### Next Steps
+- Review, test on your phone/emulator, and commit Phase 5 & Phase 6 changes to GitHub.
+- Begin **Phase 7: AI English Tutor** upon approval.

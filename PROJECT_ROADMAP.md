@@ -69,21 +69,21 @@ This document tracks every phase of **FluentPath** (Java + XML + Material Design
 ---
 
 ## Phase 5: Quizzes, Revision and Progress Tracking
-**Status:** Not Started
+**Status:** Completed (Pending review & Git commit)
 
-- [ ] Build interactive quizzes (MCQ, guess meaning, fill in the blanks, match words, sentence building)
-- [ ] Add flashcards and revision mode
-- [ ] Track scores, accuracy, and daily streaks
+- [x] Build interactive quizzes (MCQ, guess meaning, fill in the blanks, match words, sentence building)
+- [x] Add flashcards and revision mode
+- [x] Track scores, accuracy, and daily streaks
 
 ---
 
 ## Phase 6: Daily Reminders and Notifications
-**Status:** Not Started
+**Status:** Completed (Pending review & Git commit)
 
-- [ ] Add WorkManager dependency
-- [ ] Schedule daily word generation & reminder notifications
-- [ ] Allow users to choose reminder time
-- [ ] Handle Android 13+ notification runtime permission
+- [x] Add WorkManager dependency
+- [x] Schedule daily word generation & reminder notifications
+- [x] Allow users to choose reminder time
+- [x] Handle Android 13+ notification runtime permission
 
 ---
 
